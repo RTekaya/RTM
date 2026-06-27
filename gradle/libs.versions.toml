@@ -1,0 +1,76 @@
+[versions]
+version-name = "1.4.5"
+version-code = "57"
+
+android = "9.1.1"
+kotlin = "2.3.21"
+serialization = "2.3.21"
+ksp = "2.3.6"
+compose-bom = "2026.05.01"
+material3-expressive = "1.5.0-alpha20"
+composeMultiplatform = "1.11.0"
+material3-multiplatform = "1.10.0-alpha05"
+lifecycle = "2.10.0"
+media3 = "1.10.1"
+okhttp3 = "5.3.2"
+room = "2.8.4"
+ktor = "3.5.0"
+koin-bom = "4.2.1"
+coil3 = "3.4.0"
+navigation = "2.9.2"
+buildkonfig = "0.21.2"
+sqlite = "2.6.2"
+vlcj = "4.12.1"
+vlc = "3.0.23"
+conveyor = "2.0"
+sentry-android = "8.42.0"
+sentry-jvm = "8.42.0"
+sentry-gradle-android = "6.8.1"
+wear-compose = "1.4.0"
+wearable = "18.1.0"
+desugaring = "2.1.5"
+
+# Not pinned anywhere in reconstruction/04-build-and-tooling.md's [versions] table;
+# verified against the real maxrave-dev/core + maxrave-dev/SimpMusic repos (stable
+# across their main/dev branches) rather than guessed.
+kermit = "2.1.0"
+datetime = "0.8.0"
+uri = "0.0.21"
+aboutlibraries = "14.0.1"
+osdetector = "1.7.3"
+packagedeps = "0.2.5"
+json = "1.11.0"
+paging-common = "3.5.0"
+
+[libraries]
+kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
+kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib" }
+kermit-logging = { module = "co.touchlab:kermit", version.ref = "kermit" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }
+uri = { module = "com.eygraber:uri-kmp", version.ref = "uri" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "json" }
+room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+androidx-paging-common = { group = "androidx.paging", name = "paging-common", version.ref = "paging-common" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "android" }
+android-library = { id = "com.android.library", version.ref = "android" }
+android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "android" }
+android-lint = { id = "com.android.lint", version.ref = "android" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+jetbrains-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "serialization" }
+kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+room = { id = "androidx.room", version.ref = "room" }
+build-config = { id = "com.codingfeline.buildkonfig", version.ref = "buildkonfig" }
+sentry-gradle = { id = "io.sentry.android.gradle", version.ref = "sentry-gradle-android" }
+vlc-setup = { id = "ir.mahozad.vlc-setup", version = "0.1.0" }
+conveyor = { id = "dev.hydraulic.conveyor", version.ref = "conveyor" }
+# aboutlibraries-multiplatform / osdetector / packagedeps: versions now verified
+# (see [versions] above) but plugin aliases deliberately not added here yet —
+# applied to composeApp at the milestone that actually needs them:
+# aboutlibraries-multiplatform at Milestone 7 (Credit screen), osdetector/packagedeps
+# at Milestone 10 (VLC native bundling).
