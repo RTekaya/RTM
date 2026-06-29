@@ -35,12 +35,12 @@ data class TimeLine(
  * must stay a singleton: two instances would desync the mini-player from the now-playing screen.
  *
  * Scoped down from upstream's ~2000 LOC version to what Milestone 7's acceptance criterion
- * needs (search → play → mini-player → now-playing with controls + queue). Spotify Canvas,
- * lyrics vote/share/translate, AI suggestions, in-app update checks, download progress, deep-link
- * intents, and the notification-permission dialog are real upstream `SharedViewModel`
- * responsibilities that are NOT wired here yet — each lands with the milestone that builds the
- * subsystem it depends on (Milestone 8 for Canvas/lyrics/AI, 9 for downloads, 11 for intents/
- * permissions, 13 for update checks).
+ * needs (search → play → mini-player → now-playing with controls + queue), plus Milestone 11's
+ * [deepLink] state for Android intent/deep-link routing. Spotify Canvas, lyrics vote/share/
+ * translate, AI suggestions, in-app update checks, and download progress are real upstream
+ * `SharedViewModel` responsibilities that are NOT wired here yet — each lands with the milestone
+ * that builds the subsystem it depends on (Milestone 8 for Canvas/lyrics/AI, 9 for downloads,
+ * 13 for update checks).
  */
 class SharedViewModel(
     private val dataStoreManager: DataStoreManager,
@@ -55,6 +55,17 @@ class SharedViewModel(
 
     private val _timeline = MutableStateFlow(TimeLine())
     val timeline: StateFlow<TimeLine> get() = _timeline
+
+    private val _deepLink = MutableStateFlow<DeepLink?>(null)
+    val deepLink: StateFlow<DeepLink?> get() = _deepLink
+
+    fun setDeepLink(link: DeepLink?) {
+        _deepLink.value = link
+    }
+
+    fun consumeDeepLink() {
+        _deepLink.value = null
+    }
 
     val blurBg: StateFlow<Boolean> =
         dataStoreManager.blurPlayerBackground

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SimpMusic</string>
+    <string name="app_widget_description">Now-playing controls</string>
+    <string name="followed_artist_channel_name">Followed artist releases</string>
+    <string name="followed_artist_channel_description">Notifies when a followed artist releases a new album or single</string>
+    <string name="new_singles_notification">New singles: %1$s</string>
+    <string name="new_albums_notification">New albums: %1$s</string>
+</resources>

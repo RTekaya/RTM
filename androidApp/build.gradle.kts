@@ -39,6 +39,7 @@ android {
 dependencies {
     implementation(projects.composeApp)
     implementation(projects.data)
+    implementation(projects.media3)
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.runtime)
@@ -47,6 +48,12 @@ dependencies {
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.core)
     implementation(libs.koin.android)
-    // ABI splits, signing, locale filters, Glance/Wear/Media3-session deps,
-    // FOSS/Full crashlytics branch, desugaring — Milestones 6, 11, 13
+
+    implementation(libs.work.runtime.ktx)
+    implementation(libs.glance)
+    implementation(libs.glance.appwidget)
+    implementation(libs.glance.material3)
+    implementation(libs.play.services.wearable)
+    implementation(libs.appcompat)
+    // ABI splits, signing, locale filters, FOSS/Full crashlytics branch, desugaring — Milestone 13
 }
