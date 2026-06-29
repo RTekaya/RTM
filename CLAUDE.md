@@ -6,9 +6,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is the **SimpMusic reconstruction project** — an in-progress rebuild of [SimpMusic](https://github.com/maxrave-dev/SimpMusic), a FOSS YouTube Music client for Android + Desktop + Wear OS, built with Compose Multiplatform.
 
-**Current state:** The repo contains only a thin Android project skeleton (`app/` module, package `com.zenithai.rtm`). The full 21-module KMP project is being rebuilt using the `reconstruction/` docs as the spec. Start there: read `reconstruction/README.md` → `reconstruction/RECONSTRUCTION-ROADMAP.md` before writing any code.
+**Current state (Milestone 5 of 13 done):** `:common`, `:domain`, `:ktorExt`, `:kotlinYtmusicScraper`, and `:data` are implemented, build clean across Android/JVM/iOS, and are verified — including **live** tests against real YouTube Music (search, stream-URL resolution, home-feed fetch all return real data) and a Koin DI smoke test. Remote: **github.com/RTekaya/RTM** (private). Next up: Milestone 6 (`:media3`/`:media3-ui`, Android playback).
 
-**Final package name / applicationId:** `com.maxrave.simpmusic`. The current `com.zenithai.rtm` placeholder gets replaced during the reconstruction.
+Start here: `reconstruction/README.md` → `reconstruction/RECONSTRUCTION-ROADMAP.md`. Work strictly bottom-up; don't jump ahead of the current milestone.
+
+**Final package name / applicationId:** `com.maxrave.simpmusic`. The original `com.zenithai.rtm` Android Studio template skeleton was removed in Milestone 0.
+
+**Module count discrepancy:** the docs say "21 modules" throughout, but the enumerated module map (README + doc 03 + doc 04) only ever lists **19** named modules. Built all 19.
+
+**`core/` is plain local directories, NOT a git submodule.** The original project splits `common`/`domain`/`data`/services/media into a separate `maxrave-dev/core` repo consumed as a submodule; this reconstruction authors that code directly in-repo under `core/` instead (explicit decision — see `reconstruction/03-architecture.md` §3 for the upstream layout this mirrors in path only). Don't add a `.gitmodules` file or run submodule commands here.
+
+**A real upstream source exists and is the most reliable spec for implementation detail.** `maxrave-dev/core`'s `multiplatform` branch is almost certainly what the reconstruction docs were generated from — it matches the documented KMP source-set layout file-for-file in `:common`/`:domain`/`:ktorExt`/`:kotlinYtmusicScraper`/`:data`. When a doc is vague or wrong, pull that branch (`gh api repos/maxrave-dev/core/tarball/multiplatform`, extract, diff) rather than guessing. It is itself a WIP branch with real bugs (see "Recurring upstream bugs" below) — port faithfully, then fix the bugs, don't blindly trust it either.
+
+**Verification standard: real tests, not just compilation.** Every milestone so far has shipped at least one test that actually exercises the acceptance criterion — live network calls against YouTube Music (`LiveYouTubeVerification`, `DiSmokeTest`), not just "it builds." Keep this up; it's caught real bugs every time (org.json missing on JVM, a corrupted regex, wrong Resource field lookups in test assertions).
+
+**Recurring upstream bugs found so far** (the `multiplatform` branch only ever got compiled/validated on Android — expect more of these in `:spotify`/`:aiService`/`:lyricsService`/`:kizzy`):
+- `Dispatchers.IO` used directly in `commonMain` (not a true common API) — replace with `Dispatchers.Default`.
+- `String.format(...)` / `Throwable.localizedMessage` / `java.security.MessageDigest` / `kotlin.reflect.full.*` used in `commonMain` — all JVM-only; need `expect`/`actual` or a KMP-safe equivalent.
+- Room `@Database` missing `@ConstructedBy`/`RoomDatabaseConstructor` — required by Room KMP for non-Android targets; let Room's own KSP compiler generate the `actual`, don't hand-write it.
+- A corrupted regex literal in `kotlinYtmusicScraper`'s `StringExt.kt` (literal `$\begin:math:display$` text baked into a raw string) — restored to the obviously-intended pattern.
 
 ---
 
@@ -117,7 +133,7 @@ Platform entry points (`SimpMusicApplication`/`MainActivity` on Android, `runDes
 
 ## Critical invariants ("do not forget")
 
-1. **`core/` is a git submodule** — clone with `git submodule update --init --recursive` or settings evaluation fails.
+1. **`core/` is plain local directories in this repo, NOT a git submodule** (deliberate deviation from the docs — see "What this repo is" above). No `.gitmodules`, no submodule init step.
 2. **`enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")`** must stay in `settings.gradle.kts` — all modules use `projects.xxx` accessors.
 3. **nanojson force** in root `build.gradle.kts` `subprojects {}` — pins `com.github.TeamNewPipe:nanojson:c7a6c1c0...`. Removing it causes `NoSuchMethodError` at runtime (PipePipe vs Brave extractor fork conflict).
 4. **protobuf-java exclude** in `:kotlinYtmusicScraper` — `configurations.all { exclude(group="com.google.protobuf", module="protobuf-java") }`. Removing it causes DEX duplicate-class failures.
@@ -132,6 +148,27 @@ Platform entry points (`SimpMusicApplication`/`MainActivity` on Android, `runDes
 13. **Wear + phone share WearConstants** — `"/simpmusic/media/state"` path/key strings must be byte-identical between `wearApp` and `androidApp` or the DataLayer bridge silently no-ops.
 14. **iOS targets are commented out** in `:composeApp` — the shared layer (`:common`/`:domain`/`:data`/services) ships iOS frameworks, but the app itself doesn't yet.
 15. **`kotlin.jvm.target.validation.mode=IGNORE`** in `gradle.properties` — required because modules intentionally mix `JVM_17` and `JVM_21`.
+
+---
+
+## Milestone progress (RECONSTRUCTION-ROADMAP.md)
+
+| # | Milestone | Status |
+|---|---|---|
+| 0 | Project skeleton + build wiring | ✅ done |
+| 1 | `:common` | ✅ done |
+| 2 | `:domain` (16 repo interfaces, entities, player/handler contracts, DataStoreManager) | ✅ done |
+| 3 | `:ktorExt` + HTTP foundation | ✅ done |
+| 4 | `:kotlinYtmusicScraper` | ✅ done |
+| 5 | `:data` (Room + 12/16 repository impls + DI) | ✅ done — `CommonRepository`/`LyricsCanvasRepository`/`SpotifyImportRepository` deferred to M8 (need `:spotify`/`:aiService`/`:lyricsService`), `CacheRepository` deferred to M6/M10 (needs a real media-engine cache) |
+| 6 | `:media3`/`:media3-ui` (Android playback) | ⬜ next |
+| 7 | Shared UI shell + first screens (`:composeApp`) | ⬜ |
+| 8 | Lyrics, Spotify, AI, Discord services | ⬜ |
+| 9 | Library, settings, accounts, full screens | ⬜ |
+| 10 | Desktop app (`:media-jvm`, `:desktopApp`) | ⬜ |
+| 11 | Android platform extras (widget, Auto, backup) | ⬜ |
+| 12 | Wear OS companion | ⬜ |
+| 13 | Build variants, signing, CI, packaging | ⬜ |
 
 ---
 
