@@ -19,6 +19,10 @@ kotlin {
     dependencies {
         implementation(project(":common"))
         implementation(project(":domain"))
-        // platform(libs.koin.bom), koin.jvm, kotlinx-serialization-json, kotlinx-coroutinesSwing, vlcj — Milestone 10
+        implementation(platform(libs.koin.bom))
+        implementation(libs.koin.core)
+        implementation(libs.kotlinx.serialization.json)
+        implementation(libs.kotlinx.coroutines.swing)
+        implementation(libs.vlcj)
     }
 }

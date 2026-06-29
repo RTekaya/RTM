@@ -82,7 +82,10 @@ kotlin {
         iosMain { dependencies { } }
         jvmMain {
             dependencies {
-                // projects.mediaJvm + nowplaying/jna — Milestone 10
+                implementation(projects.mediaJvm)
+                implementation(libs.nowplaying)
+                implementation(libs.jna)
+                implementation(libs.jna.platform)
             }
         }
         jvmTest {

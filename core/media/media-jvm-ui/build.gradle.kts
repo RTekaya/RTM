@@ -1,8 +1,11 @@
+@file:Suppress("DEPRECATION_ERROR")
+
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("java-library")
     alias(libs.plugins.jetbrains.kotlin.jvm)
+    alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
 }
 
@@ -18,6 +21,20 @@ kotlin {
     }
     dependencies {
         implementation(project(":media-jvm"))
-        // compose.ui, compose.material3, coil.compose, coil.network.okhttp, koin.compose, vlcj — Milestone 10
+        implementation(project(":domain"))
+
+        implementation(compose.runtime)
+        implementation(compose.foundation)
+        implementation(compose.material3)
+        implementation(compose.ui)
+
+        implementation(libs.coil.compose)
+        implementation(libs.coil.network.okhttp)
+
+        implementation(platform(libs.koin.bom))
+        implementation(libs.koin.core)
+        implementation(libs.koin.compose)
+        implementation(libs.vlcj)
+        implementation(libs.kotlinx.coroutines.swing)
     }
 }

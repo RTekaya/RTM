@@ -95,6 +95,9 @@ kotlin {
         jvmMain {
             dependencies {
                 implementation(projects.mediaJvmUi)
+                implementation(compose.desktop.common)
+                implementation(libs.koin.core)
+                implementation(libs.kotlinx.coroutines.swing)
             }
         }
     }
