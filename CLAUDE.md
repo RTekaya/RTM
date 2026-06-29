@@ -26,7 +26,7 @@ This is the **SimpMusic reconstruction project** — an in-progress rebuild of [
 
 Start here: `reconstruction/README.md` → `reconstruction/RECONSTRUCTION-ROADMAP.md`. Work strictly bottom-up; don't jump ahead of the current milestone.
 
-**Final package name / applicationId:** `com.maxrave.simpmusic`. The original `com.zenithai.rtm` Android Studio template skeleton was removed in Milestone 0.
+**App identity (post-rebrand, after all 13 milestones):** applicationId/namespace `com.zenithai.rtmusic`, app display name **RTMusic** (short label **RTM** where space is tight — Wear OS launcher, widget/notification small labels). The app-level entry-point classes/packages (`androidApp`, `composeApp`'s own UI/viewModel/DI code, `wearApp`, `desktopApp`) live under `com.zenithai.rtmusic.*`; `RTMusicApplication` is the Android `Application` class. The custom deep-link URI scheme is `rtmusic://` and the phone↔watch Wearable protocol paths are `/rtmusic/...` (`WearConstants`). **Library-internal packages were deliberately left unrenamed** (`com.maxrave.domain`/`com.maxrave.data`/`com.maxrave.media3`/`org.simpmusic.crashlytics`/`org.simpmusic.lyrics`/`com.my.kizzy`/etc.) — those aren't user-facing branding, and `org.simpmusic.*` is also the real upstream SimpMusic project's actual published Maven groupId for some of its services (`nowplayingcenter`, `gemini-kotlin`), not something to rename. The codebase's history (Milestones 0–13) was built and is documented under the original `com.maxrave.simpmusic`/"SimpMusic" identity — that lineage is intentionally preserved in the milestone notes below and isn't rewritten, both because this is a GPL-3.0 reconstruction of the real open-source SimpMusic project (attribution should stay) and because the notes reference reconstruction docs that still use that naming. The *very* original pre-Milestone-0 Android Studio template skeleton (before the SimpMusic reconstruction work began) happened to also use `com.zenithai.rtm` as its placeholder applicationId — the current `com.zenithai.rtmusic` is a deliberate fresh choice by the user, not a revert to that template.
 
 **Module count discrepancy:** the docs say "21 modules" throughout, but the enumerated module map (README + doc 03 + doc 04) only ever lists **19** named modules. Built all 19.
 
@@ -110,11 +110,11 @@ startKoin { loadAllModules(); loadKoinModules(viewModelModule) }
 
 All shared UI lives in `:composeApp`. The root composable is:
 ```kotlin
-// composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/App.kt
+// composeApp/src/commonMain/kotlin/com/zenithai/rtmusic/App.kt
 @Composable
 fun App(viewModel: SharedViewModel = koinInject()) { ... }
 ```
-Platform entry points (`SimpMusicApplication`/`MainActivity` on Android, `runDesktopApp()` on Desktop) boot Koin then compose `App()`.
+Platform entry points (`RTMusicApplication`/`MainActivity` on Android, `runDesktopApp()` on Desktop) boot Koin then compose `App()`.
 
 ### Platform abstraction
 

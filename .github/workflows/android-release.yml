@@ -18,7 +18,7 @@ jobs:
           distribution: microsoft
           java-version: "21"
       - name: Decode signing key
-        run: echo "${{ secrets.BASE_64_SIGNING_KEY }}" | base64 -d > simpmusic.jks
+        run: echo "${{ secrets.BASE_64_SIGNING_KEY }}" | base64 -d > rtmusic.jks
       - name: Build + sign (Full)
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
@@ -28,7 +28,7 @@ jobs:
         run: ./build_and_sign_apk.sh --release --full
       - uses: actions/upload-artifact@v4
         with:
-          name: simpmusic-full-release
+          name: rtmusic-full-release
           path: androidApp/build/outputs/apk/release/*-signed.apk
 
   build-foss-release:
@@ -40,7 +40,7 @@ jobs:
           distribution: microsoft
           java-version: "21"
       - name: Decode signing key
-        run: echo "${{ secrets.BASE_64_SIGNING_KEY }}" | base64 -d > simpmusic.jks
+        run: echo "${{ secrets.BASE_64_SIGNING_KEY }}" | base64 -d > rtmusic.jks
       - name: Build + sign (FOSS)
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
@@ -50,7 +50,7 @@ jobs:
         run: ./build_and_sign_apk.sh --release --foss
       - uses: actions/upload-artifact@v4
         with:
-          name: simpmusic-foss-release
+          name: rtmusic-foss-release
           path: androidApp/build/outputs/apk/release/*-signed.apk
 
   build-wear-release:
@@ -65,7 +65,7 @@ jobs:
         run: ./gradlew :wearApp:assembleRelease --no-configuration-cache
       - uses: actions/upload-artifact@v4
         with:
-          name: simpmusic-wear-release
+          name: rtmusic-wear-release
           path: wearApp/build/outputs/apk/release/*.apk
 
   create-release:
@@ -78,11 +78,11 @@ jobs:
         run: echo "name=v$(grep '^version-name' gradle/libs.versions.toml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
-          name: simpmusic-foss-release
+          name: rtmusic-foss-release
           path: artifacts/foss
       - uses: actions/download-artifact@v4
         with:
-          name: simpmusic-wear-release
+          name: rtmusic-wear-release
           path: artifacts/wear
       - uses: softprops/action-gh-release@v2
         with:

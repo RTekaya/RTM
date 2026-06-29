@@ -22,7 +22,7 @@ kotlin {
     jvmToolchain(21)
 
     android {
-        namespace = "com.maxrave.simpmusic.composeapp"
+        namespace = "com.zenithai.rtmusic.composeapp"
         compileSdk = 37
         minSdk = 26
         withJava()
@@ -104,7 +104,7 @@ kotlin {
 }
 
 buildkonfig {
-    packageName = "com.maxrave.simpmusic"
+    packageName = "com.zenithai.rtmusic"
     exposeObjectWithName = "BuildKonfig"
 
     defaultConfigs {

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SimpMusic</string>
+    <string name="app_name">RTMusic</string>
     <string name="app_widget_description">Now-playing controls</string>
     <string name="followed_artist_channel_name">Followed artist releases</string>
     <string name="followed_artist_channel_description">Notifies when a followed artist releases a new album or single</string>

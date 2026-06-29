@@ -39,11 +39,11 @@ for apk in "$APK_DIR"/*.apk; do
   [[ -f "$apk" ]] || continue
   name=$(basename "$apk" .apk)
   aligned="$APK_DIR/$name-aligned.apk"
-  signed="$APK_DIR/SimpMusic-$VARIANT-$name-signed.apk"
+  signed="$APK_DIR/RTMusic-$VARIANT-$name-signed.apk"
 
   "$ZIPALIGN" -v 4 "$apk" "$aligned"
   "$APKSIGNER" sign \
-    --ks "${KEYSTORE_FILE:-simpmusic.jks}" \
+    --ks "${KEYSTORE_FILE:-rtmusic.jks}" \
     --ks-pass "pass:$KEYSTORE_PASSWORD" \
     --ks-key-alias "$KEY_ALIAS" \
     --key-pass "pass:$KEY_PASSWORD" \

@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.maxrave.simpmusic.wear"
+    namespace = "com.zenithai.rtmusic.wear"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.maxrave.simpmusic"
+        applicationId = "com.zenithai.rtmusic"
         minSdk = 30
         targetSdk = 36
         versionCode = libs.versions.version.code.get().toInt()

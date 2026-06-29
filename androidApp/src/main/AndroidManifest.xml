@@ -35,11 +35,11 @@
         <intent>
             <action android:name="androidx.media3.session.MediaSessionService" />
         </intent>
-        <package android:name="com.maxrave.simpmusic" />
+        <package android:name="com.zenithai.rtmusic" />
     </queries>
 
     <application
-        android:name=".SimpMusicApplication"
+        android:name=".RTMusicApplication"
         android:allowBackup="true"
         android:label="@string/app_name"
         android:supportsRtl="true"
@@ -84,11 +84,11 @@
                 <data android:pathPrefix="/c/" />
             </intent-filter>
 
-            <!-- simpmusic://notification -> tapping a followed-artist notification -->
+            <!-- rtmusic://notification -> tapping a followed-artist notification -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="simpmusic" android:host="notification" />
+                <data android:scheme="rtmusic" android:host="notification" />
             </intent-filter>
         </activity>
 
@@ -136,7 +136,7 @@
                 android:value="true" />
         </service>
 
-        <!-- WorkManager is manually initialized from SimpMusicApplication.onCreate
+        <!-- WorkManager is manually initialized from RTMusicApplication.onCreate
              (20-android-app.md §10 gotcha) — remove the default androidx-startup
              initializer or WorkManager.initialize() throws "already initialized". -->
         <provider

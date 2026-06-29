@@ -13,11 +13,11 @@ val isFullBuild =
     }
 
 android {
-    namespace = "com.maxrave.simpmusic"
+    namespace = "com.zenithai.rtmusic"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.maxrave.simpmusic"
+        applicationId = "com.zenithai.rtmusic"
         minSdk = 26
         targetSdk = 36
         versionCode = libs.versions.version.code.get().toInt()
@@ -47,7 +47,7 @@ android {
 
     signingConfigs {
         create("release") {
-            val keystoreFile = localProperties.getProperty("KEYSTORE_FILE") ?: "../simpmusic.jks"
+            val keystoreFile = localProperties.getProperty("KEYSTORE_FILE") ?: "../rtmusic.jks"
             storeFile = rootProject.file(keystoreFile)
             storePassword = signingProp("KEYSTORE_PASSWORD", "KEYSTORE_PASSWORD")
             keyAlias = signingProp("KEY_ALIAS", "KEY_ALIAS")

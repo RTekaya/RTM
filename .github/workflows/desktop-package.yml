@@ -26,5 +26,5 @@ jobs:
         run: ./gradlew :desktopApp:packageDistributionForCurrentOS --no-configuration-cache
       - uses: actions/upload-artifact@v4
         with:
-          name: simpmusic-desktop-${{ matrix.os }}
+          name: rtmusic-desktop-${{ matrix.os }}
           path: desktopApp/build/compose/binaries/main/*/*

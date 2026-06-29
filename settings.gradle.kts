@@ -30,7 +30,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SimpMusic"
+rootProject.name = "RTMusic"
 
 include(
     ":androidApp", ":wearApp", ":composeApp", ":desktopApp",

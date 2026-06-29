@@ -127,8 +127,8 @@ class JvmMediaPlayerHandlerImpl(
             Platform.MacOs
         } else {
             Platform.Linux(
-                "SimpMusic",
-                "com.maxrave.simpmusic",
+                "RTMusic",
+                "com.zenithai.rtmusic",
             )
         }
     }

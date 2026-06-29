@@ -35,7 +35,7 @@
 
                 <data
                     android:host="*"
-                    android:pathPrefix="/simpmusic"
+                    android:pathPrefix="/rtmusic"
                     android:scheme="wear" />
             </intent-filter>
         </service>
