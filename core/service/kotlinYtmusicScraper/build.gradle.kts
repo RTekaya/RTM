@@ -16,7 +16,7 @@ kotlin {
         minSdk = 26
     }
 
-    val xcfName = "kotlinYtmusicScraperKit"
+    val xcfName = "kotlinytmusicscraperKit"
     iosArm64 { binaries.framework { baseName = xcfName } }
     iosSimulatorArm64 { binaries.framework { baseName = xcfName } }
     jvm()
@@ -25,13 +25,29 @@ kotlin {
         freeCompilerArgs.add("-Xexpect-actual-classes")
     }
 
+    dependencies {
+        implementation(platform(libs.koin.bom))
+    }
+
     sourceSets {
         commonMain {
             dependencies {
+                implementation(libs.kotlin.stdlib)
                 implementation(projects.domain)
                 implementation(projects.common)
                 implementation(projects.ktorExt)
-                // okio, ktor json/xml/protobuf, ksoup, kotlin.reflect — Milestone 4
+                implementation(libs.okio)
+                implementation(libs.kotlinx.datetime)
+                implementation(libs.ktor.client.encoding)
+                implementation(libs.ktor.client.content.negotiation)
+                implementation(libs.ktor.serialization.kotlinx.json)
+                implementation(libs.kotlinx.serialization.json)
+                implementation(libs.kotlin.reflect)
+                implementation(libs.ktor.client.logging)
+                implementation(libs.ktor.serialization.kotlinx.xml)
+                implementation(libs.ktor.serialization.kotlinx.protobuf)
+                implementation(libs.ksoup.html)
+                implementation(libs.ksoup.entities)
             }
         }
         commonTest {
@@ -39,13 +55,39 @@ kotlin {
                 implementation(libs.kotlin.test)
             }
         }
-        androidMain { dependencies { } }
-        jvmMain { dependencies { } }
+        androidMain {
+            dependencies {
+                implementation(libs.koin.android)
+                implementation(libs.ffmpeg.kit.audio)
+                implementation(libs.gson)
+                implementation(libs.pipepipe.extractor)
+                implementation(libs.brave.extractor)
+                implementation(libs.okhttp3.okhttp)
+            }
+        }
+        iosMain { dependencies { } }
+        jvmMain {
+            dependencies {
+                implementation(libs.pipepipe.extractor)
+                implementation(libs.brave.extractor)
+                implementation(libs.okhttp3.okhttp)
+                // org.json ships with the Android SDK but not the JVM; PipePipeExtractor
+                // references it directly, so without this it throws NoClassDefFoundError on
+                // desktop and silently falls back to Brave on every call.
+                implementation(libs.org.json)
+            }
+        }
+        jvmTest {
+            dependencies {
+                implementation(libs.kotlinx.coroutines.test)
+            }
+        }
     }
 }
 
-// Brave's protobuf-javalite must win over PipePipe's full protobuf-java, or the
-// two collide in the same namespace and DEX fails with a duplicate-class error.
+// PipePipe brings com.google.protobuf:protobuf-java (full) while Brave brings
+// com.google.protobuf:protobuf-javalite. Both occupy the com.google.protobuf.* namespace and
+// trigger DEX duplicate-class failures. Drop the full variant globally so Brave's javalite wins.
 configurations.all {
     exclude(group = "com.google.protobuf", module = "protobuf-java")
 }
