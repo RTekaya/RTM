@@ -55,6 +55,7 @@ kotlin {
                 api(projects.common)
                 api(projects.domain)
                 implementation(projects.data)
+                implementation(projects.kizzy)
 
                 implementation(compose.runtime)
                 implementation(compose.foundation)

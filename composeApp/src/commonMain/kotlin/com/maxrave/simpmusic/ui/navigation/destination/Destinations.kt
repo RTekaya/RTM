@@ -2,10 +2,9 @@ package com.maxrave.simpmusic.ui.navigation.destination
 
 import kotlinx.serialization.Serializable
 
-// Milestone 7 scope: the three bottom-bar destinations + the detail screens needed for
-// search -> play -> now-playing. The remaining destinations in 17-navigation.md §1
-// (Notification, RecentlySongs, Settings, Credit, Mood, LocalPlaylist, Podcast, MoreAlbums,
-// the login screens, Fullscreen) land with the milestones that build those features.
+// Milestone 9 adds Library/LocalPlaylist/Settings + the login screens. Still deferred to later
+// milestones: Notification, RecentlySongs, Credit, Mood, Podcast, MoreAlbums, LibraryDynamicPlaylist,
+// Analytics, and Fullscreen (video) - see 17-navigation.md §1.
 
 @Serializable
 data object HomeDestination
@@ -30,3 +29,23 @@ data class ArtistDestination(
 data class PlaylistDestination(
     val id: String,
 )
+
+@Serializable
+data class LocalPlaylistDestination(
+    val id: Long,
+)
+
+@Serializable
+data object SettingsDestination
+
+@Serializable
+data object LoginDestination
+
+@Serializable
+data object SpotifyLoginDestination
+
+@Serializable
+data object DiscordLoginDestination
+
+@Serializable
+data object SpotifyImportDestination
