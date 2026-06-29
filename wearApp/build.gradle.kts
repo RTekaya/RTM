@@ -26,7 +26,20 @@ android {
 }
 
 dependencies {
-    // wear-compose material/foundation/navigation, play-services-wearable,
-    // coroutines-play-services, coil — Milestone 12. No core/KMP module deps —
-    // wearApp is fully standalone, talks to the phone over the DataLayer.
+    // No core/KMP module deps — wearApp is fully standalone, talks to the phone
+    // only over the Wearable DataLayer (DataClient state, MessageClient commands).
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.runtime)
+    implementation(libs.compose.ui)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.lifecycle.runtime.compose)
+
+    implementation(libs.wear.compose.material)
+    implementation(libs.wear.compose.foundation)
+    implementation(libs.wear.compose.navigation)
+    implementation(libs.play.services.wearable)
+    implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 }
