@@ -47,7 +47,7 @@ android {
 
     signingConfigs {
         create("release") {
-            val keystoreFile = localProperties.getProperty("KEYSTORE_FILE") ?: "../rtmusic.jks"
+            val keystoreFile = localProperties.getProperty("KEYSTORE_FILE") ?: "rtmusic.jks"
             storeFile = rootProject.file(keystoreFile)
             storePassword = signingProp("KEYSTORE_PASSWORD", "KEYSTORE_PASSWORD")
             keyAlias = signingProp("KEY_ALIAS", "KEY_ALIAS")

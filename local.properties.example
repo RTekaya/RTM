@@ -5,7 +5,7 @@
 sdk.dir=/path/to/Android/sdk
 
 # Release signing (androidApp/build.gradle.kts signingConfigs.release)
-KEYSTORE_FILE=../rtmusic.jks
+KEYSTORE_FILE=rtmusic.jks
 KEYSTORE_PASSWORD=
 KEY_ALIAS=
 KEY_PASSWORD=
