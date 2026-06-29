@@ -12,8 +12,11 @@ fun loadAllModules() {
             repositoryModule,
         ),
     )
-    loadKoinModules(mediaHandlerModule)
+    // loadMediaService() must run first: it binds MediaPlayerInterface (and on Android,
+    // CacheRepository), which mediaHandlerModule's createdAtStart MediaPlayerHandler needs
+    // immediately on construction.
     loadMediaService()
+    loadKoinModules(mediaHandlerModule)
 }
 
 expect fun loadMediaService()

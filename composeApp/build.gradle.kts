@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION_ERROR")
+
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -53,7 +55,29 @@ kotlin {
                 api(projects.common)
                 api(projects.domain)
                 implementation(projects.data)
-                // Compose MP, Koin, Coil, Navigation, Lottie, Haze, ... — Milestone 7
+
+                implementation(compose.runtime)
+                implementation(compose.foundation)
+                implementation(compose.material3)
+                implementation(compose.materialIconsExtended)
+                implementation(compose.ui)
+                implementation(compose.components.resources)
+
+                implementation(libs.koin.core)
+                implementation(libs.koin.compose)
+                implementation(libs.koin.compose.viewmodel)
+
+                implementation(libs.lifecycle.viewmodel)
+                implementation(libs.lifecycle.viewmodel.compose)
+                implementation(libs.lifecycle.runtime.compose)
+
+                implementation(libs.navigation.compose)
+                implementation(libs.kotlinx.serialization.json)
+
+                implementation(libs.coil.compose)
+                implementation(libs.coil.network.okhttp)
+                // Lottie/Compottie, Haze, kmpalette, liquid-glass, cmptoast, markdown,
+                // aboutlibraries — visual-polish libs deferred to Milestone 9 (full screens)
             }
         }
         commonTest {

@@ -39,6 +39,14 @@ android {
 dependencies {
     implementation(projects.composeApp)
     implementation(projects.data)
+
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.runtime)
+    implementation(libs.compose.ui)
+    implementation(libs.androidx.activity.compose)
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.core)
+    implementation(libs.koin.android)
     // ABI splits, signing, locale filters, Glance/Wear/Media3-session deps,
     // FOSS/Full crashlytics branch, desugaring — Milestones 6, 11, 13
 }

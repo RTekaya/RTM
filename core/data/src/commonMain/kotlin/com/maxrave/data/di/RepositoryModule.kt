@@ -28,7 +28,9 @@ import org.koin.dsl.module
 
 // CommonRepository (needs Spotify+AiClient) and LyricsCanvasRepository (needs Spotify+
 // SimpMusicLyricsClient) are bound once :spotify/:aiService/:lyricsService exist - Milestone 8.
-// CacheRepository needs a real media-engine cache (:media3/:media-jvm) - Milestone 6/10.
+// CacheRepository is bound in :media3's Media3ServiceModule (Milestone 6) - its impl is
+// `internal` to :media3 and needs the named SimpleCache singletons from that same module;
+// the Desktop (:media-jvm) equivalent lands in Milestone 10.
 // SpotifyImportRepository needs :spotify - Milestone 8.
 val repositoryModule =
     module {
