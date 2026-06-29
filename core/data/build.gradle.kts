@@ -73,7 +73,7 @@ kotlin {
             dependencies {
                 implementation(libs.koin.android)
                 implementation(libs.room.ktx)
-                // projects.media3 — Milestone 6
+                implementation(projects.media3)
             }
         }
         iosMain { dependencies { } }

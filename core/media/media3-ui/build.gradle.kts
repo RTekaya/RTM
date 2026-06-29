@@ -1,21 +1,8 @@
+import com.android.build.gradle.internal.tasks.CompileArtProfileTask
+
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.compose.compiler)
-}
-
-android {
-    namespace = "com.maxrave.media3.ui"
-    compileSdk = 37
-    defaultConfig {
-        minSdk = 26
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-    }
-    buildFeatures {
-        compose = true
-    }
 }
 
 kotlin {
@@ -26,8 +13,69 @@ kotlin {
     }
 }
 
-dependencies {
-    implementation(project(":common"))
-    implementation(project(":domain"))
-    // compose BOM, material3.lib, compose.ui, media3.compose + the media3 dep set — Milestone 6
+android {
+    namespace = "com.maxrave.media3.ui"
+    compileSdk = 37
+
+    defaultConfig {
+        minSdk = 26
+        consumerProguardFiles("consumer-rules.pro")
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+        }
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
 }
+
+dependencies {
+    implementation(libs.core.ktx)
+    implementation(libs.appcompat)
+    testImplementation(libs.junit)
+
+    // Compose
+    val composeBom = platform(libs.compose.bom)
+    implementation(composeBom)
+    implementation(libs.compose.material3.lib)
+    implementation(libs.compose.ui)
+
+    implementation(projects.common)
+    implementation(projects.domain)
+
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+
+    // Koin
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.androidx.compose)
+
+    // Media3
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.ui)
+    implementation(libs.media3.compose)
+    implementation(libs.media3.session)
+    implementation(libs.media3.exoplayer.dash)
+    implementation(libs.media3.exoplayer.hls)
+    implementation(libs.media3.exoplayer.rtsp)
+    implementation(libs.media3.exoplayer.smoothstreaming)
+    implementation(libs.media3.exoplayer.workmanager)
+    implementation(libs.media3.datasource.okhttp)
+    implementation(libs.okhttp3.logging.interceptor)
+    implementation(libs.coroutines.guava)
+}
+
+tasks.withType<CompileArtProfileTask> { enabled = false }

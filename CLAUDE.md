@@ -6,7 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is the **SimpMusic reconstruction project** — an in-progress rebuild of [SimpMusic](https://github.com/maxrave-dev/SimpMusic), a FOSS YouTube Music client for Android + Desktop + Wear OS, built with Compose Multiplatform.
 
-**Current state (Milestone 5 of 13 done):** `:common`, `:domain`, `:ktorExt`, `:kotlinYtmusicScraper`, and `:data` are implemented, build clean across Android/JVM/iOS, and are verified — including **live** tests against real YouTube Music (search, stream-URL resolution, home-feed fetch all return real data) and a Koin DI smoke test. Remote: **github.com/RTekaya/RTM** (private). Next up: Milestone 6 (`:media3`/`:media3-ui`, Android playback).
+**Current state (Milestone 6 of 13 done):** `:common`, `:domain`, `:ktorExt`, `:kotlinYtmusicScraper`, `:data`, `:media3`, and `:media3-ui` are implemented and build clean across Android/JVM/iOS. Remote: **github.com/RTekaya/RTM** (private). Next up: Milestone 7 (`:composeApp` shared UI shell + first screens).
+
+**Milestone 6 status note:** `:media3`/`:media3-ui` (`CrossfadeExoPlayerAdapter`, `SimpleMediaService`, `SimpleMediaSessionCallback`, `DownloadUtils`/`MusicDownloadService`, `Media3ServiceModule`) and `:data`'s `MediaServiceHandlerImpl` are ported and compile clean; the DJ-crossfade DSP (`BiquadFilter`/`CrossfadeFilterAudioProcessor`) has real passing unit tests (`media3/src/test/.../BiquadFilterTest.kt`) verifying actual low-pass/high-pass attenuation, not just compilation. Two things are intentionally deferred, both already tracked by later milestones: (1) Discord Rich Presence calls in `MediaServiceHandlerImpl` are stubbed/no-op pending `:kizzy` (Milestone 8); (2) a live "plays a track in the background with a notification" manual test needs a real launchable app, which doesn't exist until Milestone 7's `MainActivity`/`App.kt` — `:androidApp:assembleDebug` is also currently blocked by a pre-existing `:composeApp` Compose-runtime classpath gap (composeApp is still an empty M0 stub), to be resolved when M7 builds out real UI. `:androidApp`'s `AndroidManifest.xml` now declares the two media services + permissions + Android Auto descriptor; `MainActivity`/`Application`/launcher icon are M7/M11.
 
 Start here: `reconstruction/README.md` → `reconstruction/RECONSTRUCTION-ROADMAP.md`. Work strictly bottom-up; don't jump ahead of the current milestone.
 
@@ -161,8 +163,8 @@ Platform entry points (`SimpMusicApplication`/`MainActivity` on Android, `runDes
 | 3 | `:ktorExt` + HTTP foundation | ✅ done |
 | 4 | `:kotlinYtmusicScraper` | ✅ done |
 | 5 | `:data` (Room + 12/16 repository impls + DI) | ✅ done — `CommonRepository`/`LyricsCanvasRepository`/`SpotifyImportRepository` deferred to M8 (need `:spotify`/`:aiService`/`:lyricsService`), `CacheRepository` deferred to M6/M10 (needs a real media-engine cache) |
-| 6 | `:media3`/`:media3-ui` (Android playback) | ⬜ next |
-| 7 | Shared UI shell + first screens (`:composeApp`) | ⬜ |
+| 6 | `:media3`/`:media3-ui` (Android playback) | ✅ done — DiscordRPC stub pending M8's `:kizzy`; live notification/crossfade manual test pending M7's launchable app |
+| 7 | Shared UI shell + first screens (`:composeApp`) | ⬜ next |
 | 8 | Lyrics, Spotify, AI, Discord services | ⬜ |
 | 9 | Library, settings, accounts, full screens | ⬜ |
 | 10 | Desktop app (`:media-jvm`, `:desktopApp`) | ⬜ |
