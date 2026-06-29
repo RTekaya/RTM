@@ -27,7 +27,10 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                // ktor.client.core (api), ktor.client.cio (api), ktor.client.encoding — Milestone 3
+                implementation(libs.kotlin.stdlib)
+                api(libs.ktor.client.core)
+                api(libs.ktor.client.cio)
+                implementation(libs.ktor.client.encoding)
             }
         }
         commonTest {
@@ -35,9 +38,23 @@ kotlin {
                 implementation(libs.kotlin.test)
             }
         }
-        androidMain { dependencies { } }
-        jvmMain { dependencies { } }
-        iosMain { dependencies { } }
+        androidMain {
+            dependencies {
+                implementation(libs.ktor.client.okhttp)
+                implementation(libs.brotli.dec)
+            }
+        }
+        jvmMain {
+            dependencies {
+                implementation(libs.ktor.client.okhttp)
+                implementation(libs.brotli.dec)
+            }
+        }
+        iosMain {
+            dependencies {
+                implementation(libs.ktor.client.darwin)
+            }
+        }
     }
 }
 

@@ -41,6 +41,7 @@ osdetector = "1.7.3"
 packagedeps = "0.2.5"
 json = "1.11.0"
 paging-common = "3.5.0"
+brotli = "0.1.2"
 
 [libraries]
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
@@ -51,6 +52,12 @@ uri = { module = "com.eygraber:uri-kmp", version.ref = "uri" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "json" }
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 androidx-paging-common = { group = "androidx.paging", name = "paging-common", version.ref = "paging-common" }
+ktor-client-core = { group = "io.ktor", name = "ktor-client-core", version.ref = "ktor" }
+ktor-client-cio = { group = "io.ktor", name = "ktor-client-cio", version.ref = "ktor" }
+ktor-client-okhttp = { group = "io.ktor", name = "ktor-client-okhttp", version.ref = "ktor" }
+ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
+ktor-client-encoding = { group = "io.ktor", name = "ktor-client-encoding", version.ref = "ktor" }
+brotli-dec = { group = "org.brotli", name = "dec", version.ref = "brotli" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "android" }
