@@ -13,3 +13,6 @@ local.properties
 # Desktop VLC native bundling (populated by :composeApp:vlcSetup at Milestone 10)
 /vlc-natives
 desktopApp/generated.conveyor.conf
+
+# Release signing keystore (decoded from BASE_64_SIGNING_KEY in CI, or copied locally)
+*.jks

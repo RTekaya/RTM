@@ -20,5 +20,5 @@ kotlin {
 
 dependencies {
     implementation(project(":domain"))
-    // core.ktx, appcompat, material, libs.sentry.android — Milestone 13
+    implementation(libs.sentry.android)
 }

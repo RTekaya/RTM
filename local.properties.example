@@ -1,0 +1,15 @@
+# Copy to local.properties (gitignored) and fill in for release signing / Full builds.
+# Every key is also readable from an equivalently-named env var as a fallback —
+# see androidApp/build.gradle.kts's signingProp() / build_and_sign_apk.sh.
+
+sdk.dir=/path/to/Android/sdk
+
+# Release signing (androidApp/build.gradle.kts signingConfigs.release)
+KEYSTORE_FILE=../simpmusic.jks
+KEYSTORE_PASSWORD=
+KEY_ALIAS=
+KEY_PASSWORD=
+
+# Full build only (-PisFullBuild=true) - real Sentry crash reporting
+SENTRY_DSN=
+SENTRY_AUTH_TOKEN=

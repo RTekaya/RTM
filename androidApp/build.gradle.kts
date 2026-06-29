@@ -1,8 +1,16 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
-    // sentry.gradle + FOSS/Full crashlytics module choice — Milestone 13
 }
+
+val isFullBuild =
+    try {
+        extra["isFullBuild"] == "true"
+    } catch (e: Exception) {
+        false
+    }
 
 android {
     namespace = "com.maxrave.simpmusic"
@@ -19,6 +27,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
+        isCoreLibraryDesugaringEnabled = true
     }
 
     buildFeatures {
@@ -26,20 +35,80 @@ android {
         buildConfig = true
     }
 
+    val localProperties = Properties()
+    val localPropertiesFile = rootProject.file("local.properties")
+    if (localPropertiesFile.exists()) {
+        localProperties.load(localPropertiesFile.inputStream())
+    }
+    fun signingProp(
+        key: String,
+        envVar: String,
+    ): String? = localProperties.getProperty(key) ?: System.getenv(envVar)
+
+    signingConfigs {
+        create("release") {
+            val keystoreFile = localProperties.getProperty("KEYSTORE_FILE") ?: "../simpmusic.jks"
+            storeFile = rootProject.file(keystoreFile)
+            storePassword = signingProp("KEYSTORE_PASSWORD", "KEYSTORE_PASSWORD")
+            keyAlias = signingProp("KEY_ALIAS", "KEY_ALIAS")
+            keyPassword = signingProp("KEY_PASSWORD", "KEY_PASSWORD")
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
         }
+        release {
+            // Only a real signingConfig if every credential resolved — otherwise leave it
+            // unsigned rather than fail the build (e.g. a plain `assembleRelease` with no
+            // local.properties/env vars set, which CI's build_and_sign_apk.sh handles itself).
+            val release = signingConfigs.getByName("release")
+            if (release.storePassword != null && release.keyAlias != null && release.keyPassword != null) {
+                signingConfig = release
+            }
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
     }
-    // isCoreLibraryDesugaringEnabled + coreLibraryDesugaring(libs.desugaring),
-    // ABI splits, signing — Milestone 6/13
+
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a", "x86_64")
+            isUniversalApk = true
+        }
+    }
+
+    androidResources {
+        @Suppress("UnstableApiUsage")
+        localeFilters += listOf(
+            "en", "vi", "it", "de", "ru", "tr", "fi", "pl", "pt", "fr", "es", "zh-rCN",
+            "id", "in", "ar", "ja", "zh-rTW", "uk", "iw", "az", "hi", "th", "nl", "ko",
+            "ca", "fa", "bg",
+        )
+    }
+
+    packaging {
+        resources.excludes +=
+            setOf(
+                "META-INF/DEPENDENCIES",
+                "META-INF/LICENSE*",
+                "META-INF/NOTICE*",
+                "META-INF/*.kotlin_module",
+                "META-INF/versions/9/OSGI-INF/MANIFEST.MF",
+            )
+    }
 }
 
 dependencies {
     implementation(projects.composeApp)
     implementation(projects.data)
     implementation(projects.media3)
+    implementation(if (isFullBuild) projects.crashlytics else projects.crashlyticsEmpty)
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.runtime)
@@ -55,5 +124,5 @@ dependencies {
     implementation(libs.glance.material3)
     implementation(libs.play.services.wearable)
     implementation(libs.appcompat)
-    // ABI splits, signing, locale filters, FOSS/Full crashlytics branch, desugaring — Milestone 13
+    coreLibraryDesugaring(libs.desugaring)
 }

@@ -1,0 +1,30 @@
+name: Desktop packages
+
+# Builds the desktop installer for each OS via Compose Desktop's own jpackage-based
+# packaging (`packageDistributionForCurrentOS`). Conveyor — which would additionally
+# bundle the VLC natives into the installer and cross-build all OSes from one runner —
+# is deferred (see CLAUDE.md's Milestone 13 note); this workflow needs a per-OS runner
+# matrix instead since jpackage can only target the OS it runs on.
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+
+jobs:
+  build-desktop-packages:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: microsoft
+          java-version: "21"
+      - name: Package desktop distributable
+        run: ./gradlew :desktopApp:packageDistributionForCurrentOS --no-configuration-cache
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simpmusic-desktop-${{ matrix.os }}
+          path: desktopApp/build/compose/binaries/main/*/*

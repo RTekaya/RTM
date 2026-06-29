@@ -1,0 +1,93 @@
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build-full-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: microsoft
+          java-version: "21"
+      - name: Decode signing key
+        run: echo "${{ secrets.BASE_64_SIGNING_KEY }}" | base64 -d > simpmusic.jks
+      - name: Build + sign (Full)
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+        run: ./build_and_sign_apk.sh --release --full
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simpmusic-full-release
+          path: androidApp/build/outputs/apk/release/*-signed.apk
+
+  build-foss-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: microsoft
+          java-version: "21"
+      - name: Decode signing key
+        run: echo "${{ secrets.BASE_64_SIGNING_KEY }}" | base64 -d > simpmusic.jks
+      - name: Build + sign (FOSS)
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+        run: ./build_and_sign_apk.sh --release --foss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simpmusic-foss-release
+          path: androidApp/build/outputs/apk/release/*-signed.apk
+
+  build-wear-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: microsoft
+          java-version: "21"
+      - name: Build Wear OS release APK
+        run: ./gradlew :wearApp:assembleRelease --no-configuration-cache
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simpmusic-wear-release
+          path: wearApp/build/outputs/apk/release/*.apk
+
+  create-release:
+    needs: [build-foss-release, build-wear-release]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read version
+        id: version
+        run: echo "name=v$(grep '^version-name' gradle/libs.versions.toml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: simpmusic-foss-release
+          path: artifacts/foss
+      - uses: actions/download-artifact@v4
+        with:
+          name: simpmusic-wear-release
+          path: artifacts/wear
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.name }}
+          make_latest: true
+          files: |
+            artifacts/foss/*.apk
+            artifacts/wear/*.apk

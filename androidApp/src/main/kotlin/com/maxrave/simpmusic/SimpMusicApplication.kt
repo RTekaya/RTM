@@ -22,10 +22,12 @@ import org.koin.core.context.loadKoinModules
 import org.koin.core.context.startKoin
 import org.koin.core.logger.Level
 import org.koin.core.qualifier.named
+import org.simpmusic.crashlytics.configCrashlytics
 
 /**
- * 20-android-app.md §1. `configCrashlytics(...)` is deferred to Milestone 13 — `:crashlytics`/
- * `:crashlytics-empty` (the FOSS-vs-Full build-variant selection it needs) don't exist yet.
+ * 20-android-app.md §1. `configCrashlytics` resolves to a real `SentryAndroid.init` in Full
+ * builds (`:crashlytics`) or a no-op in FOSS builds (`:crashlytics-empty`) — selected by
+ * `isFullBuild` in `androidApp/build.gradle.kts`; only one is ever on the classpath.
  */
 class SimpMusicApplication :
     Application(),
@@ -36,6 +38,7 @@ class SimpMusicApplication :
 
     override fun onCreate() {
         super.onCreate()
+        configCrashlytics(this, com.maxrave.simpmusic.BuildKonfig.sentryDsn)
         startKoin {
             androidLogger(level = Level.DEBUG)
             androidContext(this@SimpMusicApplication)

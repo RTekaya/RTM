@@ -21,5 +21,4 @@ kotlin {
 dependencies {
     implementation(project(":common"))
     implementation(project(":domain"))
-    // core.ktx, appcompat, material — Milestone 13
 }

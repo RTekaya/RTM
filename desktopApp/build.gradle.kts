@@ -36,5 +36,21 @@ kotlin {
 compose.desktop {
     application {
         mainClass = "com.maxrave.simpmusic.MainKt"
+
+        // Conveyor (msix/dmg/AppImage, VLC native bundling, code signing) is the doc's full
+        // packaging story but is its own multi-day build-engineering task — deferred, disclosed
+        // in CLAUDE.md. This is Compose Desktop's own built-in jpackage-based packaging instead:
+        // real, runnable with plain Gradle (`:desktopApp:packageDistributionForCurrentOS`), no
+        // Conveyor license/CLI required, just without VLC natives bundled into the installer
+        // (the installed app still needs a system VLC like `:desktopApp:run` does today).
+        nativeDistributions {
+            packageName = "SimpMusic"
+            packageVersion = libs.versions.version.name.get().removeSuffix("-hf")
+            targetFormats(
+                org.jetbrains.compose.desktop.application.dsl.TargetFormat.Dmg,
+                org.jetbrains.compose.desktop.application.dsl.TargetFormat.Msi,
+                org.jetbrains.compose.desktop.application.dsl.TargetFormat.Deb,
+            )
+        }
     }
 }
