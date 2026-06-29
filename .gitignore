@@ -16,3 +16,4 @@ desktopApp/generated.conveyor.conf
 
 # Release signing keystore (decoded from BASE_64_SIGNING_KEY in CI, or copied locally)
 *.jks
+RELEASE_SECRETS.local.md
