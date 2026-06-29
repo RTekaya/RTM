@@ -12,10 +12,18 @@ plugins {
 kotlin {
     jvmToolchain(21)
 
+    compilerOptions {
+        freeCompilerArgs.add("-Xmulti-dollar-interpolation")
+        freeCompilerArgs.add("-Xwhen-guards")
+    }
+
     android {
         namespace = "com.maxrave.data"
         compileSdk = 37
         minSdk = 26
+        lint {
+            disable += "RestrictedApi"
+        }
     }
 
     val xcfName = "dataKit"
@@ -35,12 +43,25 @@ kotlin {
     }
     jvm()
 
+    dependencies {
+        implementation(platform(libs.koin.bom))
+    }
+
     sourceSets {
         commonMain {
             dependencies {
+                implementation(libs.kotlin.stdlib)
                 implementation(projects.common)
                 implementation(projects.domain)
-                // service + room/datastore/koin deps wired at Milestone 5
+                implementation(projects.kotlinYtmusicScraper)
+                // projects.aiService / lyricsService / spotify / kizzy — Milestone 8
+
+                implementation(libs.kotlinx.serialization.json)
+                implementation(libs.datastore.preferences)
+                implementation(libs.room.runtime)
+                implementation(libs.androidx.sqlite.bundled)
+                implementation(libs.androidx.room.migration)
+                implementation(libs.koin.core)
             }
         }
         commonTest {
@@ -48,13 +69,42 @@ kotlin {
                 implementation(libs.kotlin.test)
             }
         }
-        androidMain { dependencies { } }
-        jvmMain { dependencies { } }
+        androidMain {
+            dependencies {
+                implementation(libs.koin.android)
+                implementation(libs.room.ktx)
+                // projects.media3 — Milestone 6
+            }
+        }
+        iosMain { dependencies { } }
+        jvmMain {
+            dependencies {
+                // projects.mediaJvm + nowplaying/jna — Milestone 10
+            }
+        }
+        jvmTest {
+            dependencies {
+                implementation(libs.kotlinx.coroutines.test)
+            }
+        }
     }
 }
 
 room {
     schemaDirectory("$projectDir/schemas")
+}
+
+// Room's own generated DAO _Impl code calls Room's internal @RestrictedApi runtime classes
+// (e.g. EntityInsertAdapter) - a known false positive against generated code, not our code.
+lint {
+    disable += "RestrictedApi"
+}
+
+dependencies {
+    add("kspAndroid", libs.room.compiler)
+    add("kspIosSimulatorArm64", libs.room.compiler)
+    add("kspIosArm64", libs.room.compiler)
+    add("kspJvm", libs.room.compiler)
 }
 
 tasks.withType<CompileArtProfileTask> { enabled = false }

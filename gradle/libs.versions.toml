@@ -51,6 +51,9 @@ brave-newpipe = "v0.26.3"
 pipepipe = "c3139c584d"
 coroutines = "1.11.0"
 org-json = "20231013"
+datastore-preferences = "1.2.1"
+jna = "5.19.0"
+jna-platform = "5.19.0"
 
 [libraries]
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
@@ -86,6 +89,15 @@ pipepipe-extractor = { module = "com.github.maxrave-dev:PipePipeExtractor", vers
 koin-android = { module = "io.insert-koin:koin-android" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 org-json = { module = "org.json:json", version.ref = "org-json" }
+datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore-preferences" }
+androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
+androidx-room-migration = { module = "androidx.room:room-migration", version.ref = "room" }
+room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+koin-core = { module = "io.insert-koin:koin-core" }
+jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
+jna-platform = { module = "net.java.dev.jna:jna-platform", version.ref = "jna-platform" }
+nowplaying = { module = "org.simpmusic:nowplayingcenter", version = "0.0.1" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "android" }
