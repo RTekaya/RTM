@@ -471,7 +471,7 @@ interface DatabaseDao {
     suspend fun getLocalPlaylist(id: Long): LocalPlaylistEntity?
 
     @Insert(onConflict = OnConflictStrategy.Companion.IGNORE)
-    suspend fun insertLocalPlaylist(localPlaylist: LocalPlaylistEntity)
+    suspend fun insertLocalPlaylist(localPlaylist: LocalPlaylistEntity): Long
 
     @Query("DELETE FROM local_playlist WHERE id = :id")
     suspend fun deleteLocalPlaylist(id: Long)

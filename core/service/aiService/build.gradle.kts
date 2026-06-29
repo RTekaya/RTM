@@ -25,7 +25,8 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(projects.domain)
-                // ktor.client.core, gemini.kotlin — Milestone 8
+                implementation(libs.ktor.client.core)
+                implementation(libs.gemini.kotlin)
             }
         }
         commonTest {
@@ -33,8 +34,21 @@ kotlin {
                 implementation(libs.kotlin.test)
             }
         }
-        androidMain { dependencies { } }
-        jvmMain { dependencies { } }
+        androidMain {
+            dependencies {
+                implementation(libs.ktor.client.okhttp)
+            }
+        }
+        iosMain {
+            dependencies {
+                implementation(libs.ktor.client.darwin)
+            }
+        }
+        jvmMain {
+            dependencies {
+                implementation(libs.ktor.client.okhttp)
+            }
+        }
     }
 }
 

@@ -27,7 +27,15 @@ kotlin {
                 implementation(projects.common)
                 implementation(projects.domain)
                 implementation(projects.ktorExt)
-                // ktor encoding/json/content-negotiation/protobuf/logging, kotlin.reflect, okio — Milestone 8
+                implementation(libs.ktor.client.encoding)
+                implementation(libs.ktor.serialization.kotlinx.json)
+                implementation(libs.ktor.client.content.negotiation)
+                implementation(libs.ktor.serialization.kotlinx.protobuf)
+                implementation(libs.ktor.client.logging)
+                implementation(libs.ktor.client.websockets)
+                implementation(libs.kotlin.reflect)
+                implementation(libs.kermit.logging)
+                implementation(libs.okio)
             }
         }
         commonTest {

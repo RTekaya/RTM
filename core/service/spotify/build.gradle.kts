@@ -24,8 +24,16 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
+                implementation(projects.common)
+                implementation(projects.domain)
                 implementation(projects.ktorExt)
-                // ktor encoding/json/content-negotiation/protobuf/logging, kotlin.reflect — Milestone 8
+                implementation(libs.ktor.client.encoding)
+                implementation(libs.ktor.serialization.kotlinx.json)
+                implementation(libs.ktor.client.content.negotiation)
+                implementation(libs.ktor.serialization.kotlinx.protobuf)
+                implementation(libs.ktor.client.logging)
+                implementation(libs.kotlin.reflect)
+                implementation(libs.kermit.logging)
             }
         }
         commonTest {
@@ -33,8 +41,16 @@ kotlin {
                 implementation(libs.kotlin.test)
             }
         }
-        androidMain { dependencies { } }
-        jvmMain { dependencies { } }
+        androidMain {
+            dependencies {
+                implementation(libs.kotlin.onetimepassword)
+            }
+        }
+        jvmMain {
+            dependencies {
+                implementation(libs.kotlin.onetimepassword)
+            }
+        }
     }
 }
 

@@ -54,7 +54,10 @@ kotlin {
                 implementation(projects.common)
                 implementation(projects.domain)
                 implementation(projects.kotlinYtmusicScraper)
-                // projects.aiService / lyricsService / spotify / kizzy — Milestone 8
+                implementation(projects.aiService)
+                implementation(projects.lyricsService)
+                implementation(projects.spotify)
+                implementation(projects.kizzy)
 
                 implementation(libs.kotlinx.serialization.json)
                 implementation(libs.datastore.preferences)

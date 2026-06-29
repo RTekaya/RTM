@@ -13,12 +13,14 @@ import com.maxrave.data.db.datasource.LocalDataSource
 import com.maxrave.data.db.getDatabaseBuilder
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.kotlinytmusicscraper.YouTube
+import com.maxrave.spotify.Spotify
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import org.koin.dsl.module
+import org.simpmusic.aiservice.AiClient
+import org.simpmusic.lyrics.SimpMusicLyricsClient
 
-// Spotify()/AiClient()/SimpMusicLyricsClient() singletons are added here once :spotify,
-// :aiService, :lyricsService have real implementations (Milestone 8) - see CommonRepositoryImpl
-// and LyricsCanvasRepositoryImpl, both deferred to that same milestone for the same reason.
 val databaseModule =
     module {
         single(createdAtStart = true) {
@@ -54,5 +56,20 @@ val databaseModule =
         // YouTube
         single(createdAtStart = true) {
             YouTube()
+        }
+        // Spotify / AI / SimpMusic Lyrics clients
+        single(createdAtStart = true) {
+            Spotify()
+        }
+        single(createdAtStart = true) {
+            AiClient()
+        }
+        single(createdAtStart = true) {
+            SimpMusicLyricsClient()
+        }
+        // App-wide CoroutineScope for repository-level background work (CommonRepository init,
+        // long-lived collectLatest jobs that push DataStore settings into the service clients).
+        single<CoroutineScope>(createdAtStart = true) {
+            CoroutineScope(SupervisorJob() + Dispatchers.Default)
         }
     }

@@ -27,7 +27,12 @@ kotlin {
                 implementation(projects.domain)
                 implementation(projects.common)
                 implementation(projects.ktorExt)
-                // kotlinx-datetime, ktor.*, kotlinx-serialization-json, kotlin.reflect — Milestone 8
+                implementation(libs.kotlinx.datetime)
+                implementation(libs.ktor.client.encoding)
+                implementation(libs.ktor.client.content.negotiation)
+                implementation(libs.ktor.serialization.kotlinx.json)
+                implementation(libs.kotlinx.serialization.json)
+                implementation(libs.kotlin.reflect)
             }
         }
         commonTest {

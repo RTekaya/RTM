@@ -66,6 +66,7 @@ import com.maxrave.domain.utils.toListName
 import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.domain.utils.toTrack
 import com.maxrave.logger.Logger
+import com.my.kizzy.DiscordRPC
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -90,6 +91,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import org.koin.mp.KoinPlatform.getKoin
 import kotlin.math.pow
@@ -109,8 +111,7 @@ internal class MediaServiceHandlerImpl(
     private val context: Context = getKoin().get()
     override val player: MediaPlayerInterface = getKoin().get()
 
-    // Discord Rich Presence wiring (DiscordRPC from :kizzy) is deferred to Milestone 8 —
-    // :kizzy doesn't exist yet. updateDiscordRpc() below is a no-op until then.
+    private var discordRPC: DiscordRPC? = null
     override var onUpdateNotification: (List<GenericCommandButton>) -> Unit = {}
     override var showToast: (ToastType) -> Unit = {}
     override var pushPlayerError: (PlayerError) -> Unit = {}
@@ -353,10 +354,38 @@ internal class MediaServiceHandlerImpl(
                         Logger.w(TAG, "Playback current speed: ${player.playbackParameters.speed}, Pitch: ${player.playbackParameters.pitch}")
                     }
                 }
+            val discordRPCEnabledJob =
+                launch {
+                    // Run Rich Presence only when it's enabled AND the user is logged in (non-blank
+                    // token). Building DiscordRPC("") makes the gateway loop connect→identify-fail→
+                    // reconnect forever and drains the battery (issue #2157). Combining both flows also
+                    // tears the RPC down the moment the token is cleared on logout.
+                    combine(
+                        dataStoreManager.richPresenceEnabled,
+                        dataStoreManager.discordToken,
+                    ) { enabled, token ->
+                        enabled == TRUE && token.isNotBlank()
+                    }.distinctUntilChanged().collectLatest { shouldRun ->
+                        if (shouldRun && discordRPC == null) {
+                            discordRPC = DiscordRPC(dataStoreManager.discordToken.first())
+                            nowPlayingState.value.songEntity?.let { song ->
+                                backgroundScope.launch {
+                                    updateDiscordRpc(song)
+                                }
+                            }
+                        } else if (!shouldRun) {
+                            if (discordRPC?.isRpcRunning() == true) {
+                                discordRPC?.closeRPC()
+                            }
+                            discordRPC = null
+                        }
+                    }
+                }
             controlStateJob.join()
             skipSegmentsJob.join()
             playbackJob.join()
             playbackSpeedPitchJob.join()
+            discordRPCEnabledJob.join()
         }
     }
 
@@ -2133,6 +2162,10 @@ internal class MediaServiceHandlerImpl(
     override fun release() {
         Logger.w("ServiceHandler", "Starting release process")
         try {
+            if (discordRPC?.isRpcRunning() == true) {
+                discordRPC?.closeRPC()
+            }
+            discordRPC = null
             // Save state first
             mayBeSaveRecentSong(true)
             mayBeSavePlaybackState()
@@ -2243,6 +2276,9 @@ internal class MediaServiceHandlerImpl(
             stopProgressUpdate()
             mayBeSaveRecentSong()
             mayBeSavePlaybackState()
+            if (discordRPC?.isRpcRunning() == true) {
+                discordRPC?.closeRPC()
+            }
         }
         updateNextPreviousTrackAvailability()
     }
@@ -2327,8 +2363,15 @@ internal class MediaServiceHandlerImpl(
         }
     }
 
-    // TODO(Milestone 8): wire DiscordRPC.updateSong once :kizzy is implemented.
     private fun updateDiscordRpc(song: SongEntity) {
+        coroutineScope.launch {
+            val progress = getProgress()
+            val duration = getPlayerDuration()
+            val speed = dataStoreManager.playbackSpeed.first()
+            withContext(Dispatchers.IO) {
+                discordRPC?.updateSong(progress, duration, speed, song)
+            }
+        }
     }
 
     override fun onTracksChanged(tracks: GenericTracks) {
