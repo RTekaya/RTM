@@ -44,6 +44,17 @@ Start here: `reconstruction/README.md` → `reconstruction/RECONSTRUCTION-ROADMA
 
 ---
 
+## Process rules (ALWAYS follow these)
+
+**At the end of every session that changes code, releases a version, or modifies architecture:**
+
+1. **Update CLAUDE.md** — add the new feature/fix to the "Post-roadmap work" table, update the version, update any status notes that changed.
+2. **Update memory** — run `update memory` or manually update the relevant files under `.claude/projects/.../memory/`. At minimum update `project_rtm_simpmusic.md` (current version, features) and `github_rtm_repo.md` (latest release tag).
+
+These two steps are **not optional** — skipping them means the next session starts with stale context, which causes regressions and repeated debugging of already-solved problems.
+
+---
+
 ## Build commands
 
 ```bash
@@ -187,14 +198,15 @@ Platform entry points (`RTMusicApplication`/`MainActivity` on Android, `runDeskt
 | 12 | Wear OS companion | ✅ done — built fresh (no upstream module existed); verified visually live on a Wear OS arm64 emulator (real screenshot of the rendered UI); true phone↔watch device pairing not attempted (needs Android Studio's GUI pairing assistant) |
 | 13 | Build variants, signing, CI, packaging | ✅ done — verified with 4 real builds (FOSS/Full APKs, Wear APK, desktop .dmg); Conveyor packaging, Sentry Gradle plugin upload, AboutLibraries deferred |
 
-**Post-roadmap work (2026-06-30):**
+**Post-roadmap work:**
 
-| Task | Status |
-|---|---|
-| App rebrand: RTMusic / `com.zenithai.rtmusic` | ✅ done — app branding renamed throughout; deep-link scheme `rtmusic://`; Wear paths `/rtmusic/...`; library internals (`com.maxrave.*`, `org.simpmusic.*`) intentionally left unrenamed |
-| Signed GitHub Release v1.4.5 | ✅ done — 4 signed APKs at github.com/RTekaya/RTM/releases/tag/v1.4.5; keystore `rtmusic.jks` gitignored; secrets in `RELEASE_SECRETS.local.md` (gitignored, user runs `gh secret set`) |
-| Firebase Analytics + Crashlytics | ✅ done — Firebase project `rtmusic-app`; 127 event constants; `AnalyticsTracker` expect/actual; all ViewModels + navigation + App.kt + RTMusicApplication + MainActivity instrumented; Firebase BOM in composeApp via `add("androidMainImplementation", platform(...))` at project level |
-| Modern UI redesign | ✅ done — new RTMusic brand palette (#E8356D primary), custom typography, animated bottom nav, filled play button, MiniPlayer with progress bar, immersive NowPlayingScreen with blurred background, hero headers on Album/Artist/Playlist, grouped Settings cards, all 12 screens redesigned |
+| Task | Version | Status |
+|---|---|---|
+| App rebrand: RTMusic / `com.zenithai.rtmusic` | — | ✅ done — app branding renamed throughout; deep-link scheme `rtmusic://`; Wear paths `/rtmusic/...`; library internals (`com.maxrave.*`, `org.simpmusic.*`) intentionally left unrenamed |
+| Signed GitHub Release | v1.4.5 | ✅ done — 4 signed APKs at github.com/RTekaya/RTM/releases/tag/v1.4.5; keystore `rtmusic.jks` gitignored; secrets in `RELEASE_SECRETS.local.md` (gitignored, user runs `gh secret set`) |
+| Firebase Analytics + Crashlytics | v1.4.5 | ✅ done — Firebase project `rtmusic-app`; 127 event constants; `AnalyticsTracker` expect/actual; all ViewModels + navigation + App.kt + RTMusicApplication + MainActivity instrumented; Firebase BOM in composeApp via `add("androidMainImplementation", platform(...))` at project level |
+| Modern UI redesign | v1.5.0 | ✅ done — new RTMusic brand palette (#E8356D primary), custom typography, animated bottom nav, filled play button, MiniPlayer with progress bar, immersive NowPlayingScreen with blurred background, hero headers on Album/Artist/Playlist, grouped Settings cards, all 12 screens redesigned |
+| Playlist editing + library auto-refresh | v1.5.1 | ✅ done — `LocalPlaylistScreen` now has edit mode (✏/✓ toggle): ▲/▼ reorder (persists via `changePositionOfSongInPlaylist` with full re-index), 🗑 delete (`removeTrackFromLocalPlaylist` + re-index), and a "+" Add song dialog (search via `SearchRepository`, add via `addTrackToLocalPlaylist`). `LocalPlaylistViewModel` now takes `SearchRepository` as a second constructor arg — update `ViewModelModule` accordingly. `LibraryScreen` uses `LifecycleEventEffect(ON_RESUME)` to refresh the list on every back-navigation, so Spotify imports show up immediately without a manual tab switch. `Resource` (from `com.maxrave.domain.utils`) has only `Success`/`Error` — no `Loading` subclass (unlike `LocalResource`) — do not add an `is Resource.Loading` branch or it won't compile. |
 
 ---
 
