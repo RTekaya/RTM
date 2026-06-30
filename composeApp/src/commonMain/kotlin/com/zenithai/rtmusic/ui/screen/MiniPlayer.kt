@@ -1,19 +1,25 @@
 package com.zenithai.rtmusic.ui.screen
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -23,11 +29,6 @@ import com.zenithai.rtmusic.ui.component.PlayerControlLayout
 import com.zenithai.rtmusic.viewModel.SharedViewModel
 import org.koin.compose.koinInject
 
-/**
- * Persistent overlay above the bottom nav bar — not a nav destination (17-navigation.md §3),
- * driven entirely by [SharedViewModel] so playback survives navigation. Tapping it expands the
- * full-screen now-playing overlay via [onExpand].
- */
 @Composable
 fun MiniPlayer(
     onExpand: () -> Unit,
@@ -35,45 +36,79 @@ fun MiniPlayer(
 ) {
     val nowPlaying by sharedViewModel.nowPlayingState.collectAsStateWithLifecycle()
     val controlState by sharedViewModel.controllerState.collectAsStateWithLifecycle()
+    val timeline by sharedViewModel.timeline.collectAsStateWithLifecycle()
 
     if (!nowPlaying.isNotEmpty()) return
 
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .clickable(onClick = onExpand)
-                .padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val progress by animateFloatAsState(
+        targetValue = if (timeline.total > 0) timeline.current.toFloat() / timeline.total else 0f,
+        label = "miniPlayerProgress",
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainer),
     ) {
-        AsyncImage(
-            model = nowPlaying.mediaItem.metadata.artworkUri,
-            contentDescription = nowPlaying.mediaItem.metadata.title,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.size(48.dp),
-        )
-        Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Text(
-                text = nowPlaying.mediaItem.metadata.title ?: "",
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Text(
-                text = nowPlaying.mediaItem.metadata.artist ?: "",
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-        Box {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onExpand)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // Artwork
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            ) {
+                AsyncImage(
+                    model = nowPlaying.mediaItem.metadata.artworkUri,
+                    contentDescription = nowPlaying.mediaItem.metadata.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.matchParentSize(),
+                )
+            }
+            // Title + artist
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 12.dp),
+            ) {
+                Text(
+                    text = nowPlaying.mediaItem.metadata.title ?: "",
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = nowPlaying.mediaItem.metadata.artist ?: "",
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            // Controls — compact, no shuffle/repeat
             PlayerControlLayout(
                 controlState = controlState,
                 onEvent = sharedViewModel::onUIEvent,
-                iconSize = 24.dp,
+                iconSize = 22.dp,
                 showShuffleRepeat = false,
             )
         }
+        // Thin progress bar at bottom
+        LinearProgressIndicator(
+            progress = { progress },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(2.dp),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            strokeCap = StrokeCap.Round,
+        )
     }
 }

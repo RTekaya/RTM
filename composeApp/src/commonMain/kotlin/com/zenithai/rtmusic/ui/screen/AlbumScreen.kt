@@ -1,15 +1,20 @@
 package com.zenithai.rtmusic.ui.screen
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,7 +23,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -41,31 +49,76 @@ fun AlbumScreen(
 
     LaunchedEffect(browseId) { albumViewModel.loadAlbum(browseId) }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
         when {
-            uiState.isLoading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-            uiState.error != null -> Text(uiState.error ?: "", modifier = Modifier.align(Alignment.Center))
+            uiState.isLoading -> CircularProgressIndicator(
+                modifier = Modifier.align(Alignment.Center),
+                color = MaterialTheme.colorScheme.primary,
+            )
+            uiState.error != null -> Text(
+                uiState.error ?: "",
+                modifier = Modifier.align(Alignment.Center).padding(32.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             uiState.album != null -> {
                 val album = uiState.album!!
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     item {
-                        Column(modifier = Modifier.padding(16.dp)) {
+                        // Hero header: artwork fills width with gradient fade at bottom
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(280.dp),
+                        ) {
                             AsyncImage(
                                 model = album.thumbnails?.lastOrNull()?.url,
                                 contentDescription = album.title,
                                 contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxWidth().size(200.dp),
+                                modifier = Modifier.matchParentSize(),
                             )
-                            Text(text = album.title, style = MaterialTheme.typography.headlineSmall)
-                            Text(text = album.artists.toListName().connectArtists(), style = MaterialTheme.typography.bodyMedium)
+                            // Gradient fade to background
+                            Box(
+                                modifier = Modifier
+                                    .matchParentSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            0f   to MaterialTheme.colorScheme.background.copy(alpha = 0f),
+                                            0.55f to MaterialTheme.colorScheme.background.copy(alpha = 0.4f),
+                                            1f   to MaterialTheme.colorScheme.background,
+                                        )
+                                    ),
+                            )
+                            // Title overlay at bottom
+                            Column(
+                                modifier = Modifier
+                                    .align(Alignment.BottomStart)
+                                    .padding(20.dp),
+                            ) {
+                                Text(
+                                    text = album.title,
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                )
+                                Text(
+                                    text = album.artists.toListName().connectArtists(),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
-                    items(album.tracks) { track ->
+                    itemsIndexed(album.tracks) { index, track ->
                         AlbumTrackRow(
                             track = track,
+                            trackNumber = index + 1,
                             onClick = { sharedViewModel.loadMediaItemFromTrack(track, Config.ALBUM_CLICK) },
                         )
                     }
+                    item { Spacer(Modifier.height(16.dp)) }
                 }
             }
         }
@@ -75,15 +128,40 @@ fun AlbumScreen(
 @Composable
 private fun AlbumTrackRow(
     track: Track,
+    trackNumber: Int,
     onClick: () -> Unit,
 ) {
     Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = track.title, style = MaterialTheme.typography.bodyLarge)
+        // Track number
+        Text(
+            text = trackNumber.toString(),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.width(28.dp),
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = track.title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            track.artists?.firstOrNull()?.name?.let { artist ->
+                Text(
+                    text = artist,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
     }
 }

@@ -1,22 +1,35 @@
 package com.zenithai.rtmusic.ui.screen
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zenithai.rtmusic.viewModel.SettingsViewModel
@@ -31,156 +44,264 @@ fun SettingsScreen(
 ) {
     val uiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
 
-    LazyColumn(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        item { SectionHeader("Account") }
-        item { SettingsLink("Sign in to YouTube Music", onOpenYouTubeLogin) }
-        item { SettingsLink("Connect Spotify (lyrics & canvas)", onOpenSpotifyLogin) }
-        item { SettingsLink("Connect Discord (Rich Presence)", onOpenDiscordLogin) }
-        item { HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp)) }
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        item {
+            Text(
+                text = "Settings",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+            )
+        }
 
-        item { SectionHeader("Playback") }
+        // Account section
+        item { SectionLabel("Account") }
         item {
-            SettingsSwitch(
-                "Normalize volume",
-                uiState.normalizeVolume,
-                settingsViewModel::setNormalizeVolume,
-            )
+            SettingsCard {
+                SettingsNavRow("Sign in to YouTube Music", onOpenYouTubeLogin)
+                SettingsDivider()
+                SettingsNavRow("Connect Spotify (lyrics & canvas)", onOpenSpotifyLogin)
+                SettingsDivider()
+                SettingsNavRow("Connect Discord (Rich Presence)", onOpenDiscordLogin)
+            }
         }
+
+        item { Spacer(Modifier.height(4.dp)) }
+
+        // Playback section
+        item { SectionLabel("Playback") }
         item {
-            SettingsSwitch(
-                "Skip silence",
-                uiState.skipSilent,
-                settingsViewModel::setSkipSilent,
-            )
+            SettingsCard {
+                SettingsSwitchRow("Normalize volume", uiState.normalizeVolume, settingsViewModel::setNormalizeVolume)
+                SettingsDivider()
+                SettingsSwitchRow("Skip silence", uiState.skipSilent, settingsViewModel::setSkipSilent)
+                SettingsDivider()
+                SettingsSwitchRow("Watch video instead of audio", uiState.watchVideoInsteadOfPlayingAudio, settingsViewModel::setWatchVideoInsteadOfPlayingAudio)
+                SettingsDivider()
+                SettingsSwitchRow("Blur player background", uiState.blurPlayerBackground, settingsViewModel::setBlurPlayerBackground)
+                SettingsDivider()
+                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            "Crossfade duration",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            "${uiState.crossfadeDuration / 1000}s",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    Slider(
+                        value = uiState.crossfadeDuration.toFloat(),
+                        onValueChange = { settingsViewModel.setCrossfadeDuration(it.toInt()) },
+                        valueRange = 0f..12000f,
+                        colors = SliderDefaults.colors(
+                            thumbColor = MaterialTheme.colorScheme.primary,
+                            activeTrackColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    )
+                }
+            }
         }
+
+        item { Spacer(Modifier.height(4.dp)) }
+
+        // Privacy section
+        item { SectionLabel("Privacy & SponsorBlock") }
         item {
-            SettingsSwitch(
-                "Watch video instead of audio",
-                uiState.watchVideoInsteadOfPlayingAudio,
-                settingsViewModel::setWatchVideoInsteadOfPlayingAudio,
-            )
+            SettingsCard {
+                SettingsSwitchRow("SponsorBlock (skip sponsored segments)", uiState.sponsorBlockEnabled, settingsViewModel::setSponsorBlockEnabled)
+                SettingsDivider()
+                SettingsSwitchRow("Explicit content", uiState.explicitContentEnabled, settingsViewModel::setExplicitContentEnabled)
+                SettingsDivider()
+                SettingsSwitchRow("Save recent song & queue", uiState.saveRecentSongAndQueue, settingsViewModel::setSaveRecentSongAndQueue)
+                SettingsDivider()
+                SettingsSwitchRow("Local listening analytics", uiState.localTrackingEnabled, settingsViewModel::setLocalTrackingEnabled)
+            }
         }
+
+        item { Spacer(Modifier.height(4.dp)) }
+
+        // AI section
+        item { SectionLabel("AI Lyric Translation") }
         item {
-            SettingsSwitch(
-                "Blur player background",
-                uiState.blurPlayerBackground,
-                settingsViewModel::setBlurPlayerBackground,
-            )
+            SettingsCard {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    OutlinedTextField(
+                        value = uiState.aiProvider,
+                        onValueChange = settingsViewModel::setAiProvider,
+                        label = { Text("Provider") },
+                        placeholder = { Text("gemini / openai / custom_openai") },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        singleLine = true,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = uiState.aiApiKey,
+                        onValueChange = settingsViewModel::setAiApiKey,
+                        label = { Text("API Key") },
+                        placeholder = { Text("Your API key") },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        singleLine = true,
+                    )
+                }
+            }
         }
+
+        item { Spacer(Modifier.height(4.dp)) }
+
+        // Discord section
+        item { SectionLabel("Discord Rich Presence") }
         item {
-            Column(modifier = Modifier.padding(vertical = 8.dp)) {
-                Text("Crossfade duration: ${uiState.crossfadeDuration / 1000}s", style = MaterialTheme.typography.bodyLarge)
-                Slider(
-                    value = uiState.crossfadeDuration.toFloat(),
-                    onValueChange = { settingsViewModel.setCrossfadeDuration(it.toInt()) },
-                    valueRange = 0f..12000f,
+            SettingsCard {
+                SettingsSwitchRow(
+                    "Show what I'm listening to",
+                    uiState.richPresenceEnabled,
+                    settingsViewModel::setRichPresenceEnabled,
                 )
             }
         }
-        item { HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp)) }
 
-        item { SectionHeader("Privacy & SponsorBlock") }
-        item {
-            SettingsSwitch(
-                "SponsorBlock (skip sponsored segments)",
-                uiState.sponsorBlockEnabled,
-                settingsViewModel::setSponsorBlockEnabled,
-            )
-        }
-        item {
-            SettingsSwitch(
-                "Explicit content",
-                uiState.explicitContentEnabled,
-                settingsViewModel::setExplicitContentEnabled,
-            )
-        }
-        item {
-            SettingsSwitch(
-                "Save recent song & queue",
-                uiState.saveRecentSongAndQueue,
-                settingsViewModel::setSaveRecentSongAndQueue,
-            )
-        }
-        item {
-            SettingsSwitch(
-                "Local listening analytics",
-                uiState.localTrackingEnabled,
-                settingsViewModel::setLocalTrackingEnabled,
-            )
-        }
-        item { HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp)) }
+        item { Spacer(Modifier.height(4.dp)) }
 
-        item { SectionHeader("AI lyric translation") }
+        // Storage section
+        item { SectionLabel("Storage") }
         item {
-            OutlinedTextField(
-                value = uiState.aiProvider,
-                onValueChange = settingsViewModel::setAiProvider,
-                placeholder = { Text("gemini / openai / custom_openai") },
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-            )
-        }
-        item {
-            OutlinedTextField(
-                value = uiState.aiApiKey,
-                onValueChange = settingsViewModel::setAiApiKey,
-                placeholder = { Text("API key") },
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-            )
-        }
-        item { HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp)) }
-
-        item { SectionHeader("Discord Rich Presence") }
-        item {
-            SettingsSwitch(
-                "Show what I'm listening to on Discord",
-                uiState.richPresenceEnabled,
-                settingsViewModel::setRichPresenceEnabled,
-            )
-        }
-        item { HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp)) }
-
-        item { SectionHeader("Storage") }
-        item {
-            Text(
-                text = "Cache limit: ${if (uiState.maxSongCacheSizeMb < 0) "Unlimited" else "${uiState.maxSongCacheSizeMb} MB"}",
-                style = MaterialTheme.typography.bodyLarge,
-            )
-        }
-        item {
-            TextButton(onClick = { settingsViewModel.clearCache("playerCache") }) {
-                Text("Clear playback cache")
+            SettingsCard {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        "Cache limit",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        if (uiState.maxSongCacheSizeMb < 0) "Unlimited" else "${uiState.maxSongCacheSizeMb} MB",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                SettingsDivider()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(bottomStart = 14.dp, bottomEnd = 14.dp))
+                        .clickable { settingsViewModel.clearCache("playerCache") }
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "Clear playback cache",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
         }
+
+        item { Spacer(Modifier.height(24.dp)) }
     }
 }
 
 @Composable
-private fun SectionHeader(text: String) {
-    Text(text = text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 8.dp))
+private fun SectionLabel(text: String) {
+    Text(
+        text = text.uppercase(),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+    )
 }
 
 @Composable
-private fun SettingsSwitch(
+private fun SettingsCard(content: @Composable () -> Unit) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun SettingsDivider() {
+    Spacer(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(0.5.dp)
+            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+    )
+}
+
+@Composable
+private fun SettingsNavRow(label: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            Icons.Filled.ChevronRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun SettingsSwitchRow(
     label: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
-    }
-}
-
-@Composable
-private fun SettingsLink(
-    label: String,
-    onClick: () -> Unit,
-) {
-    TextButton(onClick = onClick) {
-        Text(label)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                checkedTrackColor = MaterialTheme.colorScheme.primary,
+            ),
+        )
     }
 }
