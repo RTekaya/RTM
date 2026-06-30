@@ -14,17 +14,27 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.maxrave.common.Config
 import com.maxrave.domain.data.entities.SongEntity
+import com.maxrave.domain.data.model.searchResult.songs.SongsResult
 import com.maxrave.domain.utils.toTrack
 import com.zenithai.rtmusic.viewModel.LocalPlaylistViewModel
 import com.zenithai.rtmusic.viewModel.SharedViewModel
@@ -72,7 +83,7 @@ fun LocalPlaylistScreen(
             contentPadding = PaddingValues(bottom = 16.dp),
         ) {
             item {
-                // Header: artwork + info + play button
+                // Header: artwork + info + action buttons
                 Column(modifier = Modifier.padding(20.dp)) {
                     Box(
                         modifier = Modifier
@@ -103,28 +114,88 @@ fun LocalPlaylistScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(16.dp))
-                    Button(
-                        onClick = {
-                            uiState.tracks.firstOrNull()?.let {
-                                sharedViewModel.loadMediaItemFromTrack(it.toTrack(), Config.PLAYLIST_CLICK)
-                            }
-                        },
-                        shape = RoundedCornerShape(20.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
-                    ) {
-                        Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Button(
+                            onClick = {
+                                uiState.tracks.firstOrNull()?.let {
+                                    sharedViewModel.loadMediaItemFromTrack(it.toTrack(), Config.PLAYLIST_CLICK)
+                                }
+                            },
+                            shape = RoundedCornerShape(20.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
+                        ) {
+                            Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Play All")
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        // Add songs button
+                        IconButton(
+                            onClick = { localPlaylistViewModel.showAddDialog() },
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surfaceContainer),
+                        ) {
+                            Icon(
+                                Icons.Filled.Add,
+                                contentDescription = "Add song",
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
                         Spacer(Modifier.width(8.dp))
-                        Text("Play All")
+                        // Edit mode toggle
+                        IconButton(
+                            onClick = { localPlaylistViewModel.toggleEditMode() },
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (uiState.isEditMode) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+                                    else MaterialTheme.colorScheme.surfaceContainer,
+                                ),
+                        ) {
+                            Icon(
+                                if (uiState.isEditMode) Icons.Filled.Check else Icons.Filled.Edit,
+                                contentDescription = if (uiState.isEditMode) "Done editing" else "Edit playlist",
+                                tint = if (uiState.isEditMode) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
                     }
                 }
             }
-            items(uiState.tracks) { song ->
+
+            itemsIndexed(uiState.tracks) { index, song ->
                 LocalSongRow(
                     song = song,
-                    onClick = { sharedViewModel.loadMediaItemFromTrack(song.toTrack(), Config.PLAYLIST_CLICK) },
+                    isEditMode = uiState.isEditMode,
+                    canMoveUp = index > 0,
+                    canMoveDown = index < uiState.tracks.lastIndex,
+                    onClick = {
+                        if (!uiState.isEditMode) {
+                            sharedViewModel.loadMediaItemFromTrack(song.toTrack(), Config.PLAYLIST_CLICK)
+                        }
+                    },
+                    onDelete = { localPlaylistViewModel.removeSong(song) },
+                    onMoveUp = { localPlaylistViewModel.moveSong(index, index - 1) },
+                    onMoveDown = { localPlaylistViewModel.moveSong(index, index + 1) },
                 )
             }
+        }
+
+        if (uiState.showAddDialog) {
+            AddSongDialog(
+                query = uiState.addQuery,
+                results = uiState.addResults,
+                isLoading = uiState.isAddSearchLoading,
+                onQueryChange = { localPlaylistViewModel.searchForAdd(it) },
+                onAddSong = { localPlaylistViewModel.addSong(it) },
+                onDismiss = { localPlaylistViewModel.hideAddDialog() },
+            )
         }
     }
 }
@@ -132,13 +203,19 @@ fun LocalPlaylistScreen(
 @Composable
 private fun LocalSongRow(
     song: SongEntity,
+    isEditMode: Boolean,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
     onClick: () -> Unit,
+    onDelete: () -> Unit,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -173,5 +250,134 @@ private fun LocalSongRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        if (isEditMode) {
+            IconButton(
+                onClick = onMoveUp,
+                enabled = canMoveUp,
+                modifier = Modifier.size(36.dp),
+            ) {
+                Icon(
+                    Icons.Filled.KeyboardArrowUp,
+                    contentDescription = "Move up",
+                    tint = if (canMoveUp) MaterialTheme.colorScheme.onSurface
+                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            IconButton(
+                onClick = onMoveDown,
+                enabled = canMoveDown,
+                modifier = Modifier.size(36.dp),
+            ) {
+                Icon(
+                    Icons.Filled.KeyboardArrowDown,
+                    contentDescription = "Move down",
+                    tint = if (canMoveDown) MaterialTheme.colorScheme.onSurface
+                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            IconButton(
+                onClick = onDelete,
+                modifier = Modifier.size(36.dp),
+            ) {
+                Icon(
+                    Icons.Filled.Delete,
+                    contentDescription = "Remove song",
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
     }
+}
+
+@Composable
+private fun AddSongDialog(
+    query: String,
+    results: List<SongsResult>,
+    isLoading: Boolean,
+    onQueryChange: (String) -> Unit,
+    onAddSong: (SongsResult) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Add song") },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    placeholder = { Text("Search for a song…") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                )
+                Spacer(Modifier.height(8.dp))
+                if (isLoading) {
+                    Box(modifier = Modifier.fillMaxWidth().height(60.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(modifier = Modifier.size(24.dp), color = MaterialTheme.colorScheme.primary)
+                    }
+                } else {
+                    Column {
+                        results.take(6).forEach { song ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onAddSong(song) }
+                                    .padding(vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceContainer),
+                                ) {
+                                    song.thumbnails?.lastOrNull()?.url?.let { url ->
+                                        AsyncImage(
+                                            model = url,
+                                            contentDescription = song.title,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.matchParentSize(),
+                                        )
+                                    }
+                                }
+                                Spacer(Modifier.width(10.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = song.title ?: "",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                    Text(
+                                        text = song.artists?.joinToString(", ") { it.name ?: "" } ?: "",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Icon(
+                                    Icons.Filled.Add,
+                                    contentDescription = "Add",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(20.dp),
+    )
 }
