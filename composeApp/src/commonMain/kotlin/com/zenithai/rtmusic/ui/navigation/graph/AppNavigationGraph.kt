@@ -111,22 +111,34 @@ fun AppNavigationGraph(
         composable<AlbumDestination> { entry ->
             val args = entry.toRoute<AlbumDestination>()
             TrackScreenView(AnalyticsEvent.SCREEN_VIEW_ALBUM)
-            AlbumScreen(browseId = args.browseId)
+            AlbumScreen(
+                browseId = args.browseId,
+                onNavigateBack = { navController.popBackStack() },
+            )
         }
         composable<ArtistDestination> { entry ->
             val args = entry.toRoute<ArtistDestination>()
             TrackScreenView(AnalyticsEvent.SCREEN_VIEW_ARTIST)
-            ArtistScreen(channelId = args.channelId)
+            ArtistScreen(
+                channelId = args.channelId,
+                onNavigateBack = { navController.popBackStack() },
+            )
         }
         composable<PlaylistDestination> { entry ->
             val args = entry.toRoute<PlaylistDestination>()
             TrackScreenView(AnalyticsEvent.SCREEN_VIEW_PLAYLIST)
-            PlaylistScreen(id = args.id)
+            PlaylistScreen(
+                id = args.id,
+                onNavigateBack = { navController.popBackStack() },
+            )
         }
         composable<LocalPlaylistDestination> { entry ->
             val args = entry.toRoute<LocalPlaylistDestination>()
             TrackScreenView(AnalyticsEvent.SCREEN_VIEW_LOCAL_PLAYLIST)
-            LocalPlaylistScreen(id = args.id)
+            LocalPlaylistScreen(
+                id = args.id,
+                onNavigateBack = { navController.popBackStack() },
+            )
         }
         composable<SettingsDestination> {
             TrackScreenView(AnalyticsEvent.SCREEN_VIEW_SETTINGS)
@@ -134,6 +146,7 @@ fun AppNavigationGraph(
                 onOpenYouTubeLogin = { navController.navigate(LoginDestination) },
                 onOpenSpotifyLogin = { navController.navigate(SpotifyLoginDestination) },
                 onOpenDiscordLogin = { navController.navigate(DiscordLoginDestination) },
+                onNavigateBack = { navController.popBackStack() },
             )
         }
         composable<LoginDestination> {

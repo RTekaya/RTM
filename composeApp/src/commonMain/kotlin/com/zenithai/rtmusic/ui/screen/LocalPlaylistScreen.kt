@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -58,6 +59,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun LocalPlaylistScreen(
     id: Long,
+    onNavigateBack: () -> Unit = {},
     localPlaylistViewModel: LocalPlaylistViewModel = koinViewModel(),
     sharedViewModel: SharedViewModel = koinInject(),
 ) {
@@ -83,6 +85,17 @@ fun LocalPlaylistScreen(
             contentPadding = PaddingValues(bottom = 16.dp),
         ) {
             item {
+                // Back button
+                IconButton(
+                    onClick = onNavigateBack,
+                    modifier = Modifier.padding(4.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.ArrowBack,
+                        contentDescription = "Back",
+                        tint = MaterialTheme.colorScheme.onBackground,
+                    )
+                }
                 // Header: artwork + info + action buttons
                 Column(modifier = Modifier.padding(20.dp)) {
                     Box(

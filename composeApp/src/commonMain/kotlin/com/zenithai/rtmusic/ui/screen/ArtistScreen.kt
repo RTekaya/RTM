@@ -17,9 +17,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -46,6 +50,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun ArtistScreen(
     channelId: String,
+    onNavigateBack: () -> Unit = {},
     artistViewModel: ArtistViewModel = koinViewModel(),
     sharedViewModel: SharedViewModel = koinInject(),
 ) {
@@ -94,6 +99,16 @@ fun ArtistScreen(
                                         )
                                     ),
                             )
+                            IconButton(
+                                onClick = onNavigateBack,
+                                modifier = Modifier.align(Alignment.TopStart).padding(4.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.ArrowBack,
+                                    contentDescription = "Back",
+                                    tint = androidx.compose.ui.graphics.Color.White,
+                                )
+                            }
                         }
 
                         // Artist info below hero

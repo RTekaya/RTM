@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.zenithai.rtmusic.expect.PlatformBackHandler
 import com.zenithai.rtmusic.ui.component.AppBottomNavigationBar
 import com.zenithai.rtmusic.ui.component.BottomNavTab
 import com.zenithai.rtmusic.ui.navigation.destination.AlbumDestination
@@ -78,6 +79,12 @@ fun App(
                 currentEntry?.destination?.hasRoute<LibraryDestination>() == true -> BottomNavTab.Library
                 else -> BottomNavTab.Home
             }
+
+        // Close NowPlaying overlay on system back when it's visible
+        PlatformBackHandler(enabled = showNowPlaying) {
+            analytics.logEvent(AnalyticsEvent.NOW_PLAYING_CLOSE)
+            showNowPlaying = false
+        }
 
         Box {
             Scaffold(

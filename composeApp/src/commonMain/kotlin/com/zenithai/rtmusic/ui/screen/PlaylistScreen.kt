@@ -15,7 +15,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +44,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun PlaylistScreen(
     id: String,
+    onNavigateBack: () -> Unit = {},
     playlistViewModel: PlaylistViewModel = koinViewModel(),
     sharedViewModel: SharedViewModel = koinInject(),
 ) {
@@ -89,6 +94,16 @@ fun PlaylistScreen(
                                         )
                                     ),
                             )
+                            IconButton(
+                                onClick = onNavigateBack,
+                                modifier = Modifier.align(Alignment.TopStart).padding(4.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.ArrowBack,
+                                    contentDescription = "Back",
+                                    tint = androidx.compose.ui.graphics.Color.White,
+                                )
+                            }
                             Column(
                                 modifier = Modifier
                                     .align(Alignment.BottomStart)
