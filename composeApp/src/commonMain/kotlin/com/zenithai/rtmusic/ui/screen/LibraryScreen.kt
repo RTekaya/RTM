@@ -21,10 +21,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -70,6 +74,7 @@ fun LibraryScreen(
     val uiState by libraryViewModel.uiState.collectAsStateWithLifecycle()
     var showCreateDialog by remember { mutableStateOf(false) }
     var selectedFilter by remember { mutableStateOf("Playlists") }
+    var playlistToDelete by remember { mutableStateOf<Long?>(null) }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { libraryViewModel.refresh() }
 
@@ -195,7 +200,11 @@ fun LibraryScreen(
 
         // Local playlists
         items(uiState.localPlaylists) { playlist ->
-            PlaylistRow(playlist = playlist, onClick = { onOpenPlaylist(playlist.id) })
+            PlaylistRow(
+                playlist = playlist,
+                onClick = { onOpenPlaylist(playlist.id) },
+                onDeleteRequest = { playlistToDelete = playlist.id },
+            )
         }
 
         if (uiState.localPlaylists.isEmpty()) {
@@ -223,6 +232,28 @@ fun LibraryScreen(
                 libraryViewModel.createPlaylist(title)
                 showCreateDialog = false
             },
+        )
+    }
+
+    playlistToDelete?.let { id ->
+        val name = uiState.localPlaylists.firstOrNull { it.id == id }?.title ?: "this playlist"
+        AlertDialog(
+            onDismissRequest = { playlistToDelete = null },
+            title = { Text("Delete playlist") },
+            text = { Text("Delete \"$name\"? This cannot be undone.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    libraryViewModel.deletePlaylist(id)
+                    playlistToDelete = null
+                }) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { playlistToDelete = null }) { Text("Cancel") }
+            },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = RoundedCornerShape(20.dp),
         )
     }
 }
@@ -265,7 +296,9 @@ private fun LibraryRow(
 private fun PlaylistRow(
     playlist: LocalPlaylistEntity,
     onClick: () -> Unit,
+    onDeleteRequest: () -> Unit,
 ) {
+    var showMenu by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -312,6 +345,32 @@ private fun PlaylistRow(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        Box {
+            IconButton(onClick = { showMenu = true }, modifier = Modifier.size(36.dp)) {
+                Icon(
+                    Icons.Filled.MoreVert,
+                    contentDescription = "More options",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                DropdownMenuItem(
+                    text = { Text("Delete playlist", color = MaterialTheme.colorScheme.error) },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Filled.Delete,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                    },
+                    onClick = {
+                        showMenu = false
+                        onDeleteRequest()
+                    },
+                )
+            }
         }
     }
 }
