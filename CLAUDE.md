@@ -187,6 +187,15 @@ Platform entry points (`RTMusicApplication`/`MainActivity` on Android, `runDeskt
 | 12 | Wear OS companion | ✅ done — built fresh (no upstream module existed); verified visually live on a Wear OS arm64 emulator (real screenshot of the rendered UI); true phone↔watch device pairing not attempted (needs Android Studio's GUI pairing assistant) |
 | 13 | Build variants, signing, CI, packaging | ✅ done — verified with 4 real builds (FOSS/Full APKs, Wear APK, desktop .dmg); Conveyor packaging, Sentry Gradle plugin upload, AboutLibraries deferred |
 
+**Post-roadmap work (2026-06-30):**
+
+| Task | Status |
+|---|---|
+| App rebrand: RTMusic / `com.zenithai.rtmusic` | ✅ done — app branding renamed throughout; deep-link scheme `rtmusic://`; Wear paths `/rtmusic/...`; library internals (`com.maxrave.*`, `org.simpmusic.*`) intentionally left unrenamed |
+| Signed GitHub Release v1.4.5 | ✅ done — 4 signed APKs at github.com/RTekaya/RTM/releases/tag/v1.4.5; keystore `rtmusic.jks` gitignored; secrets in `RELEASE_SECRETS.local.md` (gitignored, user runs `gh secret set`) |
+| Firebase Analytics + Crashlytics | ✅ done — Firebase project `rtmusic-app`; 127 event constants; `AnalyticsTracker` expect/actual; all ViewModels + navigation + App.kt + RTMusicApplication + MainActivity instrumented; Firebase BOM in composeApp via `add("androidMainImplementation", platform(...))` at project level |
+| Modern UI redesign | ✅ done — new RTMusic brand palette (#E8356D primary), custom typography, animated bottom nav, filled play button, MiniPlayer with progress bar, immersive NowPlayingScreen with blurred background, hero headers on Album/Artist/Playlist, grouped Settings cards, all 12 screens redesigned |
+
 ---
 
 ## Reconstruction reference docs
