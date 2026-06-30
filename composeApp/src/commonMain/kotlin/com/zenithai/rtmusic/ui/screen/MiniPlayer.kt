@@ -45,10 +45,13 @@ fun MiniPlayer(
         label = "miniPlayerProgress",
     )
 
+    // Floating card with outer padding and rounded corners (Spotify-style)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainer),
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         Row(
             modifier = Modifier
@@ -60,9 +63,9 @@ fun MiniPlayer(
             // Artwork
             Box(
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
             ) {
                 AsyncImage(
                     model = nowPlaying.mediaItem.metadata.artworkUri,
@@ -100,7 +103,7 @@ fun MiniPlayer(
                 showShuffleRepeat = false,
             )
         }
-        // Thin progress bar at bottom
+        // Thin progress bar
         LinearProgressIndicator(
             progress = { progress },
             modifier = Modifier

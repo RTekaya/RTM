@@ -21,12 +21,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,9 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -59,6 +57,8 @@ import com.zenithai.rtmusic.viewModel.SharedViewModel
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
+private val filterTabs = listOf("Playlists", "Albums", "Artists", "Downloaded")
+
 @Composable
 fun LibraryScreen(
     onOpenPlaylist: (Long) -> Unit,
@@ -69,6 +69,7 @@ fun LibraryScreen(
 ) {
     val uiState by libraryViewModel.uiState.collectAsStateWithLifecycle()
     var showCreateDialog by remember { mutableStateOf(false) }
+    var selectedFilter by remember { mutableStateOf("Playlists") }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { libraryViewModel.refresh() }
 
@@ -88,141 +89,111 @@ fun LibraryScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Library",
+                    text = "Your library",
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
-                IconButton(
-                    onClick = onOpenSettings,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainer),
-                ) {
-                    Icon(
-                        Icons.Filled.Settings,
-                        contentDescription = "Settings",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
-                    )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    IconButton(
+                        onClick = onOpenSettings,
+                        modifier = Modifier.size(36.dp),
+                    ) {
+                        Icon(
+                            Icons.Filled.Settings,
+                            contentDescription = "Settings",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                    IconButton(
+                        onClick = { showCreateDialog = true },
+                        modifier = Modifier.size(36.dp),
+                    ) {
+                        Icon(
+                            Icons.Filled.Add,
+                            contentDescription = "Create playlist",
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
                 }
             }
         }
 
-        // Quick access cards row
+        // Filter chips
         item {
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(bottom = 12.dp),
             ) {
-                item {
-                    QuickAccessCard(
-                        title = "Liked Songs",
-                        subtitle = "${uiState.likedSongs.size} songs",
-                        icon = Icons.Filled.Favorite,
-                        gradient = Brush.linearGradient(
-                            listOf(Color(0xFFE8356D), Color(0xFF9B004A))
+                items(filterTabs) { filter ->
+                    FilterChip(
+                        selected = selectedFilter == filter,
+                        onClick = { selectedFilter = filter },
+                        label = { Text(filter, style = MaterialTheme.typography.labelMedium) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.onBackground,
+                            selectedLabelColor = MaterialTheme.colorScheme.background,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            labelColor = MaterialTheme.colorScheme.onSurface,
                         ),
-                        onClick = {
-                            uiState.likedSongs.firstOrNull()?.let {
-                                sharedViewModel.loadMediaItemFromTrack(it.toTrack(), Config.SONG_CLICK)
-                            }
-                        },
-                    )
-                }
-                item {
-                    QuickAccessCard(
-                        title = "Downloads",
-                        subtitle = "${uiState.downloadedSongs.size} songs",
-                        icon = Icons.Filled.Download,
-                        gradient = Brush.linearGradient(
-                            listOf(Color(0xFF1E88E5), Color(0xFF0D47A1))
-                        ),
-                        onClick = { /* navigate to downloads */ },
+                        border = null,
                     )
                 }
             }
         }
 
-        item { Spacer(Modifier.height(8.dp)) }
-
-        // Spotify import CTA
+        // Liked songs pinned item
         item {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp)
-                    .clickable(onClick = onOpenSpotifyImport),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFF1DB954).copy(alpha = 0.12f),
-                ),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+            LibraryRow(
+                artwork = {
                     Box(
                         modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
+                            .size(56.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(Color(0xFF4A3F8F)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Filled.Favorite,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
+                },
+                title = "Liked Songs",
+                subtitle = "Playlist • ${uiState.likedSongs.size} songs",
+                onClick = {
+                    uiState.likedSongs.firstOrNull()?.let {
+                        sharedViewModel.loadMediaItemFromTrack(it.toTrack(), Config.SONG_CLICK)
+                    }
+                },
+            )
+        }
+
+        // Spotify import CTA row
+        item {
+            LibraryRow(
+                artwork = {
+                    Box(
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(RoundedCornerShape(6.dp))
                             .background(Color(0xFF1DB954)),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("S", style = MaterialTheme.typography.labelLarge, color = Color.White)
+                        Text("S", style = MaterialTheme.typography.titleMedium, color = Color.White)
                     }
-                    Spacer(Modifier.width(14.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            "Import from Spotify",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFF1DB954),
-                        )
-                        Text(
-                            "Bring your Spotify playlists",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
+                },
+                title = "Import from Spotify",
+                subtitle = "Playlist",
+                onClick = onOpenSpotifyImport,
+            )
         }
 
-        item { Spacer(Modifier.height(4.dp)) }
-
-        // Playlists section header
-        item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "Playlists",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                IconButton(
-                    onClick = { showCreateDialog = true },
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
-                ) {
-                    Icon(
-                        Icons.Filled.Add,
-                        contentDescription = "Create playlist",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
-        }
-
+        // Local playlists
         items(uiState.localPlaylists) { playlist ->
             PlaylistRow(playlist = playlist, onClick = { onOpenPlaylist(playlist.id) })
         }
@@ -230,7 +201,9 @@ fun LibraryScreen(
         if (uiState.localPlaylists.isEmpty()) {
             item {
                 Box(
-                    modifier = Modifier.fillMaxWidth().padding(32.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 32.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -255,35 +228,35 @@ fun LibraryScreen(
 }
 
 @Composable
-private fun QuickAccessCard(
+private fun LibraryRow(
+    artwork: @Composable () -> Unit,
     title: String,
     subtitle: String,
-    icon: ImageVector,
-    gradient: Brush,
     onClick: () -> Unit,
 ) {
-    Card(
+    Row(
         modifier = Modifier
-            .size(width = 150.dp, height = 90.dp)
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(gradient),
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
-                Spacer(Modifier.height(6.dp))
-                Text(title, style = MaterialTheme.typography.labelMedium, color = Color.White)
-                Text(subtitle, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.7f))
-            }
+        artwork()
+        Spacer(Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -297,13 +270,13 @@ private fun PlaylistRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
-                .size(52.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .size(56.dp)
+                .clip(RoundedCornerShape(6.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainer),
         ) {
             if (playlist.thumbnail != null) {
@@ -333,8 +306,9 @@ private fun PlaylistRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            Spacer(Modifier.height(2.dp))
             Text(
-                text = "${playlist.tracks?.size ?: 0} songs",
+                text = "Playlist • ${playlist.tracks?.size ?: 0} songs",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
