@@ -5,6 +5,7 @@ import com.maxrave.domain.data.entities.LocalPlaylistEntity
 import com.maxrave.domain.data.entities.SongEntity
 import com.maxrave.domain.repository.LocalPlaylistRepository
 import com.maxrave.domain.utils.LocalResource
+import com.zenithai.rtmusic.analytics.AnalyticsEvent
 import com.zenithai.rtmusic.viewModel.base.BaseViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +24,7 @@ class LocalPlaylistViewModel(
     val uiState: StateFlow<LocalPlaylistUiState> get() = _uiState
 
     fun load(id: Long) {
+        analytics.logEvent(AnalyticsEvent.LOCAL_PLAYLIST_LOAD, mapOf("playlist_id" to id))
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true)
             localPlaylistRepository.getLocalPlaylist(id).collect { resource ->

@@ -7,7 +7,9 @@ import androidx.work.WorkManager
 import com.maxrave.common.Config.SERVICE_SCOPE
 import com.maxrave.data.di.loader.loadAllModules
 import com.maxrave.domain.manager.DataStoreManager
+import com.zenithai.rtmusic.analytics.AnalyticsEvent
 import com.zenithai.rtmusic.di.viewModelModule
+import com.zenithai.rtmusic.expect.analytics.AnalyticsTracker
 import com.zenithai.rtmusic.service.backup.AutoBackupScheduler
 import com.zenithai.rtmusic.service.notification.scheduleArtistNotifications
 import com.zenithai.rtmusic.ui.widget.observeWidgetUpdates
@@ -34,6 +36,7 @@ class RTMusicApplication :
     KoinComponent {
     private val dataStoreManager: DataStoreManager by inject()
     private val sharedViewModel: SharedViewModel by inject()
+    private val analyticsTracker: AnalyticsTracker by inject()
     private val serviceScope: CoroutineScope by inject(named(SERVICE_SCOPE))
 
     override fun onCreate() {
@@ -45,6 +48,7 @@ class RTMusicApplication :
         }
         loadAllModules()
         loadKoinModules(viewModelModule)
+        analyticsTracker.logEvent(AnalyticsEvent.KOIN_GRAPH_LOADED)
 
         WorkManager.initialize(
             this,

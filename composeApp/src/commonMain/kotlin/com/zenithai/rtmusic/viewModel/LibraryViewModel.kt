@@ -5,6 +5,7 @@ import com.maxrave.domain.data.entities.LocalPlaylistEntity
 import com.maxrave.domain.data.entities.SongEntity
 import com.maxrave.domain.repository.LocalPlaylistRepository
 import com.maxrave.domain.repository.SongRepository
+import com.zenithai.rtmusic.analytics.AnalyticsEvent
 import com.zenithai.rtmusic.viewModel.base.BaseViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -46,6 +47,7 @@ class LibraryViewModel(
     }
 
     fun refresh() {
+        analytics.logEvent(AnalyticsEvent.LIBRARY_REFRESH)
         refreshTick.value += 1
     }
 
@@ -56,6 +58,7 @@ class LibraryViewModel(
                 LocalPlaylistEntity(title = title),
                 successMessage = "Playlist created",
             ).collect { }
+            analytics.logEvent(AnalyticsEvent.LIBRARY_CREATE_PLAYLIST)
             refresh()
         }
     }
@@ -63,6 +66,7 @@ class LibraryViewModel(
     fun deletePlaylist(id: Long) {
         viewModelScope.launch {
             localPlaylistRepository.deleteLocalPlaylist(id, successMessage = "Playlist deleted").collect { }
+            analytics.logEvent(AnalyticsEvent.LIBRARY_DELETE_PLAYLIST)
             refresh()
         }
     }

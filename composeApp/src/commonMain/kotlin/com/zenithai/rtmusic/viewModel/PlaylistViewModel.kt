@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.maxrave.domain.data.model.browse.playlist.PlaylistBrowse
 import com.maxrave.domain.repository.PlaylistRepository
 import com.maxrave.domain.utils.Resource
+import com.zenithai.rtmusic.analytics.AnalyticsEvent
 import com.zenithai.rtmusic.viewModel.base.BaseViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +24,7 @@ class PlaylistViewModel(
     val uiState: StateFlow<PlaylistUiState> get() = _uiState
 
     fun loadPlaylist(playlistId: String) {
+        analytics.logEvent(AnalyticsEvent.PLAYLIST_LOAD, mapOf("playlist_id" to playlistId))
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             playlistRepository.getPlaylistData(playlistId, viewString = "View").collect { resource ->
@@ -34,6 +36,7 @@ class PlaylistViewModel(
 
                     is Resource.Error -> {
                         _uiState.value = _uiState.value.copy(isLoading = false, error = resource.message)
+                        analytics.logEvent(AnalyticsEvent.ERROR_LOAD_PLAYLIST, mapOf("message" to resource.message))
                         log("loadPlaylist: ${resource.message}")
                     }
                 }

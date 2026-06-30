@@ -26,6 +26,8 @@ import com.zenithai.rtmusic.ui.navigation.destination.SearchDestination
 import com.zenithai.rtmusic.ui.navigation.graph.AppNavigationGraph
 import com.zenithai.rtmusic.ui.screen.MiniPlayer
 import com.zenithai.rtmusic.ui.screen.player.NowPlayingScreen
+import com.zenithai.rtmusic.analytics.AnalyticsEvent
+import com.zenithai.rtmusic.expect.analytics.AnalyticsTracker
 import com.zenithai.rtmusic.ui.theme.AppTheme
 import com.zenithai.rtmusic.viewModel.DeepLink
 import com.zenithai.rtmusic.viewModel.SharedViewModel
@@ -42,11 +44,17 @@ import org.koin.compose.koinInject
 fun App(
     toastEventBus: ToastEventBus = koinInject(),
     sharedViewModel: SharedViewModel = koinInject(),
+    analytics: AnalyticsTracker = koinInject(),
 ) {
     AppTheme {
         val navController = rememberNavController()
         val snackbarHostState = remember { SnackbarHostState() }
         var showNowPlaying by remember { mutableStateOf(false) }
+
+        LaunchedEffect(Unit) {
+            analytics.logEvent(AnalyticsEvent.APP_OPEN)
+            analytics.logEvent(AnalyticsEvent.SESSION_START)
+        }
 
         LaunchedEffect(toastEventBus) {
             toastEventBus.events.collect { message -> snackbarHostState.showSnackbar(message) }
@@ -75,7 +83,12 @@ fun App(
             Scaffold(
                 bottomBar = {
                     Column {
-                        MiniPlayer(onExpand = { showNowPlaying = true })
+                        MiniPlayer(
+                            onExpand = {
+                                analytics.logEvent(AnalyticsEvent.MINI_PLAYER_EXPAND)
+                                showNowPlaying = true
+                            },
+                        )
                         AppBottomNavigationBar(
                             selected = selectedTab,
                             onSelect = { tab ->
@@ -99,7 +112,10 @@ fun App(
             }
 
             if (showNowPlaying) {
-                NowPlayingScreen(onClose = { showNowPlaying = false })
+                NowPlayingScreen(onClose = {
+                    analytics.logEvent(AnalyticsEvent.NOW_PLAYING_CLOSE)
+                    showNowPlaying = false
+                })
             }
         }
     }

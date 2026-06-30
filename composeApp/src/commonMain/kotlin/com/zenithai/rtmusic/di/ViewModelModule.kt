@@ -1,5 +1,7 @@
 package com.zenithai.rtmusic.di
 
+import com.zenithai.rtmusic.expect.analytics.AnalyticsTracker
+import com.zenithai.rtmusic.expect.analytics.createAnalyticsTracker
 import com.zenithai.rtmusic.viewModel.AlbumViewModel
 import com.zenithai.rtmusic.viewModel.ArtistViewModel
 import com.zenithai.rtmusic.viewModel.HomeViewModel
@@ -23,6 +25,7 @@ import org.koin.dsl.module
 val viewModelModule =
     module {
         single { ToastEventBus() }
+        single<AnalyticsTracker> { createAnalyticsTracker() }
         single { SharedViewModel(get(), get()) }
 
         viewModel { HomeViewModel(get()) }

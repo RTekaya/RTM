@@ -3,6 +3,8 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics.gradle)
 }
 
 val isFullBuild =
@@ -125,4 +127,8 @@ dependencies {
     implementation(libs.play.services.wearable)
     implementation(libs.appcompat)
     coreLibraryDesugaring(libs.desugaring)
+
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
 }

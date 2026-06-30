@@ -15,7 +15,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import com.maxrave.logger.Logger
 import com.maxrave.media3.di.setServiceActivitySession
 import com.maxrave.media3.di.startService
+import com.zenithai.rtmusic.analytics.AnalyticsEvent
 import com.zenithai.rtmusic.di.viewModelModule
+import com.zenithai.rtmusic.expect.analytics.AnalyticsTracker
 import com.zenithai.rtmusic.viewModel.DeepLink
 import com.zenithai.rtmusic.viewModel.SharedViewModel
 import org.koin.android.ext.android.inject
@@ -30,6 +32,7 @@ import org.koin.core.context.unloadKoinModules
  */
 class MainActivity : ComponentActivity() {
     private val sharedViewModel: SharedViewModel by inject()
+    private val analytics: AnalyticsTracker by inject()
 
     private var isBound = false
     private val serviceConnection =
@@ -52,6 +55,11 @@ class MainActivity : ComponentActivity() {
     private val notificationPermissionRequest =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             Logger.d("MainActivity", "notification permission granted=$granted")
+            if (granted) {
+                analytics.logEvent(AnalyticsEvent.NOTIFICATION_PERMISSION_GRANTED)
+            } else {
+                analytics.logEvent(AnalyticsEvent.NOTIFICATION_PERMISSION_DENIED)
+            }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {

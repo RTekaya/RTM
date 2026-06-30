@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.manager.DataStoreManager.Values.TRUE
 import com.maxrave.domain.repository.CacheRepository
+import com.zenithai.rtmusic.analytics.AnalyticsEvent
 import com.zenithai.rtmusic.viewModel.base.BaseViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -113,36 +114,101 @@ class SettingsViewModel(
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
-    fun setNormalizeVolume(enabled: Boolean) = viewModelScope.launch { dataStoreManager.setNormalizeVolume(enabled) }
+    fun setNormalizeVolume(enabled: Boolean) =
+        viewModelScope.launch {
+            analytics.logEvent(AnalyticsEvent.SETTING_NORMALIZE_VOLUME_CHANGED, mapOf("enabled" to enabled))
+            dataStoreManager.setNormalizeVolume(enabled)
+        }
 
-    fun setSkipSilent(enabled: Boolean) = viewModelScope.launch { dataStoreManager.setSkipSilent(enabled) }
+    fun setSkipSilent(enabled: Boolean) =
+        viewModelScope.launch {
+            analytics.logEvent(AnalyticsEvent.SETTING_SKIP_SILENT_CHANGED, mapOf("enabled" to enabled))
+            dataStoreManager.setSkipSilent(enabled)
+        }
 
-    fun setSponsorBlockEnabled(enabled: Boolean) = viewModelScope.launch { dataStoreManager.setSponsorBlockEnabled(enabled) }
+    fun setSponsorBlockEnabled(enabled: Boolean) =
+        viewModelScope.launch {
+            analytics.logEvent(AnalyticsEvent.SETTING_SPONSORBLOCK_CHANGED, mapOf("enabled" to enabled))
+            dataStoreManager.setSponsorBlockEnabled(enabled)
+        }
 
-    fun setExplicitContentEnabled(enabled: Boolean) = viewModelScope.launch { dataStoreManager.setExplicitContentEnabled(enabled) }
+    fun setExplicitContentEnabled(enabled: Boolean) =
+        viewModelScope.launch {
+            analytics.logEvent(AnalyticsEvent.SETTING_EXPLICIT_CONTENT_CHANGED, mapOf("enabled" to enabled))
+            dataStoreManager.setExplicitContentEnabled(enabled)
+        }
 
-    fun setSaveRecentSongAndQueue(enabled: Boolean) = viewModelScope.launch { dataStoreManager.setSaveRecentSongAndQueue(enabled) }
+    fun setSaveRecentSongAndQueue(enabled: Boolean) =
+        viewModelScope.launch {
+            analytics.logEvent(AnalyticsEvent.SETTING_SAVE_RECENT_CHANGED, mapOf("enabled" to enabled))
+            dataStoreManager.setSaveRecentSongAndQueue(enabled)
+        }
 
-    fun setLocalTrackingEnabled(enabled: Boolean) = viewModelScope.launch { dataStoreManager.setLocalTrackingEnabled(enabled) }
+    fun setLocalTrackingEnabled(enabled: Boolean) =
+        viewModelScope.launch {
+            analytics.logEvent(AnalyticsEvent.SETTING_LOCAL_TRACKING_CHANGED, mapOf("enabled" to enabled))
+            dataStoreManager.setLocalTrackingEnabled(enabled)
+        }
 
     fun setWatchVideoInsteadOfPlayingAudio(enabled: Boolean) =
-        viewModelScope.launch { dataStoreManager.setWatchVideoInsteadOfPlayingAudio(enabled) }
+        viewModelScope.launch {
+            analytics.logEvent(AnalyticsEvent.SETTING_WATCH_VIDEO_CHANGED, mapOf("enabled" to enabled))
+            dataStoreManager.setWatchVideoInsteadOfPlayingAudio(enabled)
+        }
 
-    fun setBlurPlayerBackground(enabled: Boolean) = viewModelScope.launch { dataStoreManager.setBlurPlayerBackground(enabled) }
+    fun setBlurPlayerBackground(enabled: Boolean) =
+        viewModelScope.launch {
+            analytics.logEvent(AnalyticsEvent.SETTING_BLUR_BACKGROUND_CHANGED, mapOf("enabled" to enabled))
+            dataStoreManager.setBlurPlayerBackground(enabled)
+        }
 
-    fun setCrossfadeDuration(durationMs: Int) = viewModelScope.launch { dataStoreManager.setCrossfadeDuration(durationMs) }
+    fun setCrossfadeDuration(durationMs: Int) =
+        viewModelScope.launch {
+            analytics.logEvent(AnalyticsEvent.SETTING_CROSSFADE_DURATION_CHANGED, mapOf("duration_ms" to durationMs))
+            dataStoreManager.setCrossfadeDuration(durationMs)
+        }
 
-    fun setMaxSongCacheSize(sizeMb: Int) = viewModelScope.launch { dataStoreManager.setMaxSongCacheSize(sizeMb) }
+    fun setMaxSongCacheSize(sizeMb: Int) =
+        viewModelScope.launch {
+            analytics.logEvent(AnalyticsEvent.SETTING_MAX_CACHE_SIZE_CHANGED, mapOf("size_mb" to sizeMb))
+            dataStoreManager.setMaxSongCacheSize(sizeMb)
+        }
 
-    fun setAiProvider(provider: String) = viewModelScope.launch { dataStoreManager.setAIProvider(provider) }
+    fun setAiProvider(provider: String) =
+        viewModelScope.launch {
+            analytics.logEvent(AnalyticsEvent.SETTING_AI_PROVIDER_CHANGED, mapOf("provider" to provider))
+            dataStoreManager.setAIProvider(provider)
+        }
 
-    fun setAiApiKey(apiKey: String) = viewModelScope.launch { dataStoreManager.setAIApiKey(apiKey) }
+    // Never log the API key value itself — only that one was set.
+    fun setAiApiKey(apiKey: String) =
+        viewModelScope.launch {
+            analytics.logEvent(AnalyticsEvent.SETTING_AI_API_KEY_SET)
+            dataStoreManager.setAIApiKey(apiKey)
+        }
 
-    fun setRichPresenceEnabled(enabled: Boolean) = viewModelScope.launch { dataStoreManager.setRichPresenceEnabled(enabled) }
+    fun setRichPresenceEnabled(enabled: Boolean) =
+        viewModelScope.launch {
+            analytics.logEvent(AnalyticsEvent.SETTING_DISCORD_RPC_CHANGED, mapOf("enabled" to enabled))
+            dataStoreManager.setRichPresenceEnabled(enabled)
+        }
 
-    fun setDiscordToken(token: String) = viewModelScope.launch { dataStoreManager.setDiscordToken(token) }
+    // Never log the Discord token value itself — only that one was set.
+    fun setDiscordToken(token: String) =
+        viewModelScope.launch {
+            analytics.logEvent(AnalyticsEvent.SETTING_DISCORD_TOKEN_SET)
+            dataStoreManager.setDiscordToken(token)
+        }
 
-    fun clearSpotifyLogin() = viewModelScope.launch { dataStoreManager.setSpdc("") }
+    fun clearSpotifyLogin() =
+        viewModelScope.launch {
+            analytics.logEvent(AnalyticsEvent.SETTING_CLEAR_SPOTIFY_LOGIN)
+            dataStoreManager.setSpdc("")
+        }
 
-    fun clearCache(cacheName: String) = viewModelScope.launch { cacheRepository.clearCache(cacheName) }
+    fun clearCache(cacheName: String) =
+        viewModelScope.launch {
+            analytics.logEvent(AnalyticsEvent.SETTING_CLEAR_CACHE, mapOf("cache_name" to cacheName))
+            cacheRepository.clearCache(cacheName)
+        }
 }

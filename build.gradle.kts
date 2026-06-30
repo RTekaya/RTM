@@ -14,6 +14,8 @@ plugins {
     alias(libs.plugins.jetbrains.kotlin.jvm) apply false
     alias(libs.plugins.build.config) apply false
     alias(libs.plugins.conveyor) apply false
+    alias(libs.plugins.google.services) apply false
+    alias(libs.plugins.firebase.crashlytics.gradle) apply false
     // aboutlibraries / aboutlibraries-multiplatform / osdetector / packagedeps:
     // added once their versions are resolved — see gradle/libs.versions.toml note.
 }

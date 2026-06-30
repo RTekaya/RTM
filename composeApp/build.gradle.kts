@@ -90,6 +90,8 @@ kotlin {
             dependencies {
                 api(projects.media3)
                 api(projects.media3Ui)
+                implementation(libs.firebase.analytics)
+                implementation(libs.firebase.crashlytics)
             }
         }
         jvmMain {
@@ -101,6 +103,12 @@ kotlin {
             }
         }
     }
+}
+
+// Firebase BOM must be added via the project-level dependencies block — platform() is not
+// available inside KMP androidMain { dependencies {} } DSL.
+dependencies {
+    add("androidMainImplementation", platform(libs.firebase.bom))
 }
 
 buildkonfig {

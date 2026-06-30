@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.maxrave.domain.mediaservice.handler.MediaPlayerHandler
 import com.maxrave.domain.mediaservice.handler.QueueData
 import com.maxrave.logger.Logger
+import com.zenithai.rtmusic.analytics.AnalyticsEvent
+import com.zenithai.rtmusic.expect.analytics.AnalyticsTracker
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +30,7 @@ abstract class BaseViewModel :
     KoinComponent {
     protected val mediaPlayerHandler: MediaPlayerHandler by inject()
     private val toastEventBus: ToastEventBus by inject()
+    protected val analytics: AnalyticsTracker by inject()
 
     protected val tag: String = this::class.simpleName ?: "BaseViewModel"
 
@@ -82,6 +85,7 @@ abstract class BaseViewModel :
     }
 
     fun setQueueData(queueData: QueueData.Data) {
+        analytics.logEvent(AnalyticsEvent.QUEUE_SET_DATA, mapOf("playlist_type" to queueData.playlistType?.name))
         mediaPlayerHandler.reset()
         mediaPlayerHandler.setQueueData(queueData)
     }
@@ -91,12 +95,14 @@ abstract class BaseViewModel :
         type: String,
         index: Int? = null,
     ) {
+        analytics.logEvent(AnalyticsEvent.PLAYBACK_LOAD_FROM_TRACK, mapOf("type" to type))
         viewModelScope.launch {
             mediaPlayerHandler.loadMediaItem(anyTrack = anyTrack, type = type, index = index)
         }
     }
 
     fun shufflePlaylist(firstPlayIndex: Int = 0) {
+        analytics.logEvent(AnalyticsEvent.PLAYBACK_SHUFFLE_PLAYLIST)
         mediaPlayerHandler.shufflePlaylist(firstPlayIndex)
     }
 }

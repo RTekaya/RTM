@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.maxrave.domain.data.model.home.HomeItem
 import com.maxrave.domain.repository.HomeRepository
 import com.maxrave.domain.utils.Resource
+import com.zenithai.rtmusic.analytics.AnalyticsEvent
 import com.zenithai.rtmusic.viewModel.base.BaseViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,6 +28,7 @@ class HomeViewModel(
     }
 
     fun loadHomeData() {
+        analytics.logEvent(AnalyticsEvent.HOME_LOAD)
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             homeRepository.getHomeData(viewString = "View", songString = "Song").collect { resource ->
@@ -38,6 +40,7 @@ class HomeViewModel(
 
                     is Resource.Error -> {
                         _uiState.value = _uiState.value.copy(isLoading = false, error = resource.message)
+                        analytics.logEvent(AnalyticsEvent.ERROR_HOME_LOAD, mapOf("message" to resource.message))
                         log("loadHomeData: ${resource.message}")
                     }
                 }
@@ -47,6 +50,7 @@ class HomeViewModel(
 
     fun loadMore() {
         val continuation = _uiState.value.continuation ?: return
+        analytics.logEvent(AnalyticsEvent.HOME_LOAD_MORE)
         viewModelScope.launch {
             homeRepository.getHomeDataContinue(continuation, viewString = "View", songString = "Song").collect { resource ->
                 if (resource is Resource.Success) {

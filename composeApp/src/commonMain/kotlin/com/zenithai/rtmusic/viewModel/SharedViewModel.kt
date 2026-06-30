@@ -12,6 +12,7 @@ import com.maxrave.domain.mediaservice.handler.QueueData
 import com.maxrave.domain.mediaservice.handler.SimpleMediaState
 import com.maxrave.domain.mediaservice.handler.SleepTimerState
 import com.maxrave.domain.repository.StreamRepository
+import com.zenithai.rtmusic.analytics.AnalyticsEvent
 import com.zenithai.rtmusic.viewModel.base.BaseViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -60,6 +61,12 @@ class SharedViewModel(
     val deepLink: StateFlow<DeepLink?> get() = _deepLink
 
     fun setDeepLink(link: DeepLink?) {
+        when (link) {
+            is DeepLink.Album -> analytics.logEvent(AnalyticsEvent.DEEP_LINK_ALBUM, mapOf("browse_id" to link.browseId))
+            is DeepLink.Artist -> analytics.logEvent(AnalyticsEvent.DEEP_LINK_ARTIST, mapOf("channel_id" to link.channelId))
+            is DeepLink.Playlist -> analytics.logEvent(AnalyticsEvent.DEEP_LINK_PLAYLIST, mapOf("playlist_id" to link.playlistId))
+            null -> Unit
+        }
         _deepLink.value = link
     }
 
@@ -93,6 +100,22 @@ class SharedViewModel(
     }
 
     fun onUIEvent(event: PlayerEvent) {
+        val eventName =
+            when (event) {
+                PlayerEvent.PlayPause -> AnalyticsEvent.PLAYBACK_PLAY_PAUSE
+                PlayerEvent.Next -> AnalyticsEvent.PLAYBACK_NEXT
+                PlayerEvent.Previous -> AnalyticsEvent.PLAYBACK_PREVIOUS
+                PlayerEvent.SkipToPrevious -> AnalyticsEvent.PLAYBACK_SKIP_TO_PREVIOUS
+                PlayerEvent.Forward -> AnalyticsEvent.PLAYBACK_FORWARD
+                PlayerEvent.Backward -> AnalyticsEvent.PLAYBACK_BACKWARD
+                PlayerEvent.Stop -> AnalyticsEvent.PLAYBACK_STOP
+                PlayerEvent.Shuffle -> AnalyticsEvent.PLAYBACK_SHUFFLE
+                PlayerEvent.Repeat -> AnalyticsEvent.PLAYBACK_REPEAT
+                PlayerEvent.ToggleLike -> AnalyticsEvent.PLAYBACK_TOGGLE_LIKE
+                is PlayerEvent.UpdateProgress -> AnalyticsEvent.PLAYBACK_SEEK
+                is PlayerEvent.UpdateVolume -> AnalyticsEvent.PLAYBACK_UPDATE_VOLUME
+            }
+        analytics.logEvent(eventName)
         viewModelScope.launch {
             mediaPlayerHandler.onPlayerEvent(event)
         }
@@ -103,6 +126,7 @@ class SharedViewModel(
         type: String,
         index: Int? = null,
     ) {
+        analytics.logEvent(AnalyticsEvent.PLAYBACK_LOAD_FROM_TRACK, mapOf("type" to type))
         viewModelScope.launch {
             mediaPlayerHandler.loadMediaItem(anyTrack = track, type = type, index = index)
         }
@@ -111,24 +135,29 @@ class SharedViewModel(
     fun getFormat(mediaId: String) {
         // MediaServiceHandlerImpl already drives `format` from the currently-playing item;
         // exposed here only for screens that want to kick off a fetch for a not-yet-playing id.
+        analytics.logEvent(AnalyticsEvent.PLAYBACK_GET_FORMAT)
         viewModelScope.launch {
             streamRepository.getFormatFlow(mediaId)
         }
     }
 
     fun setSleepTimer(minutes: Int) {
+        analytics.logEvent(AnalyticsEvent.PLAYBACK_SLEEP_TIMER_SET, mapOf("minutes" to minutes))
         mediaPlayerHandler.sleepStart(minutes)
     }
 
     fun stopSleepTimer() {
+        analytics.logEvent(AnalyticsEvent.PLAYBACK_SLEEP_TIMER_STOP)
         mediaPlayerHandler.sleepStop()
     }
 
     fun toggleLike() {
+        analytics.logEvent(AnalyticsEvent.PLAYBACK_TOGGLE_LIKE)
         mediaPlayerHandler.toggleLike()
     }
 
     fun playMediaItemInQueue(index: Int) {
+        analytics.logEvent(AnalyticsEvent.QUEUE_PLAY_ITEM, mapOf("index" to index))
         mediaPlayerHandler.playMediaItemInMediaSource(index)
     }
 
@@ -136,12 +165,14 @@ class SharedViewModel(
         from: Int,
         to: Int,
     ) {
+        analytics.logEvent(AnalyticsEvent.QUEUE_REORDER)
         viewModelScope.launch {
             mediaPlayerHandler.swap(from, to)
         }
     }
 
     fun removeQueueItem(position: Int) {
+        analytics.logEvent(AnalyticsEvent.QUEUE_REMOVE_ITEM)
         mediaPlayerHandler.removeMediaItem(position)
     }
 }

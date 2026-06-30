@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "65738668290",
+    "project_id": "rtmusic-app",
+    "storage_bucket": "rtmusic-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:65738668290:android:fca8e9f58cb3ed28346a1b",
+        "android_client_info": {
+          "package_name": "com.zenithai.rtmusic"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDoJttN9_3fZ1J3sqtlk_f40qKG56T6VtA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:65738668290:android:982627dc8c98e9cf346a1b",
+        "android_client_info": {
+          "package_name": "com.zenithai.rtmusic.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDoJttN9_3fZ1J3sqtlk_f40qKG56T6VtA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
