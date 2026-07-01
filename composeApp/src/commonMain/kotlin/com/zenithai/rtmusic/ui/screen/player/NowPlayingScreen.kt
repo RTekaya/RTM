@@ -55,9 +55,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.maxrave.domain.data.entities.DownloadState
 import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.domain.mediaservice.handler.PlayerEvent
 import com.maxrave.domain.mediaservice.handler.RepeatState
+import com.maxrave.domain.utils.toTrack
+import com.zenithai.rtmusic.ui.component.DownloadButton
 import com.zenithai.rtmusic.viewModel.SharedViewModel
 import org.koin.compose.koinInject
 
@@ -71,6 +74,13 @@ fun NowPlayingScreen(
     val timeline by sharedViewModel.timeline.collectAsStateWithLifecycle()
     val queueData by sharedViewModel.queueData.collectAsStateWithLifecycle()
     val currentIndex by sharedViewModel.currentSongIndex.collectAsStateWithLifecycle()
+    val downloadTask by sharedViewModel.downloadTask.collectAsStateWithLifecycle()
+
+    val npTrack = nowPlaying.track ?: nowPlaying.songEntity?.toTrack()
+    val npVideoId = npTrack?.videoId
+    val npDownloadState = (npVideoId?.let { downloadTask[it] })
+        ?: nowPlaying.songEntity?.downloadState
+        ?: DownloadState.STATE_NOT_DOWNLOADED
 
     var showQueue by remember { mutableStateOf(false) }
 
@@ -213,6 +223,14 @@ fun NowPlayingScreen(
                         color = muted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (npTrack != null) {
+                    DownloadButton(
+                        state = npDownloadState,
+                        onDownload = { sharedViewModel.downloadTrack(npTrack) },
+                        onRemove = { npVideoId?.let { sharedViewModel.removeDownload(it) } },
+                        iconSize = 26.dp,
                     )
                 }
                 IconButton(onClick = { sharedViewModel.toggleLike() }) {

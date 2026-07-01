@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -52,6 +53,7 @@ import com.maxrave.domain.data.entities.SongEntity
 import com.maxrave.domain.data.model.searchResult.songs.SongsResult
 import com.maxrave.domain.mediaservice.handler.PlaylistType
 import com.maxrave.domain.utils.toTrack
+import com.zenithai.rtmusic.ui.component.DownloadButton
 import com.zenithai.rtmusic.viewModel.LocalPlaylistViewModel
 import com.zenithai.rtmusic.viewModel.SharedViewModel
 import org.koin.compose.koinInject
@@ -65,6 +67,7 @@ fun LocalPlaylistScreen(
     sharedViewModel: SharedViewModel = koinInject(),
 ) {
     val uiState by localPlaylistViewModel.uiState.collectAsStateWithLifecycle()
+    val downloadTask by sharedViewModel.downloadTask.collectAsStateWithLifecycle()
 
     LaunchedEffect(id) { localPlaylistViewModel.load(id) }
 
@@ -186,6 +189,26 @@ fun LocalPlaylistScreen(
                                 modifier = Modifier.size(20.dp),
                             )
                         }
+                        Spacer(Modifier.width(8.dp))
+                        // Download whole playlist (use case 1)
+                        IconButton(
+                            onClick = {
+                                if (uiState.tracks.isNotEmpty()) {
+                                    sharedViewModel.downloadTracks(uiState.tracks.map { it.toTrack() })
+                                }
+                            },
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surfaceContainer),
+                        ) {
+                            Icon(
+                                Icons.Filled.Download,
+                                contentDescription = "Download playlist",
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -194,6 +217,7 @@ fun LocalPlaylistScreen(
                 LocalSongRow(
                     song = song,
                     isEditMode = uiState.isEditMode,
+                    downloadState = downloadTask[song.videoId] ?: song.downloadState,
                     canMoveUp = index > 0,
                     canMoveDown = index < uiState.tracks.lastIndex,
                     onClick = {
@@ -208,6 +232,8 @@ fun LocalPlaylistScreen(
                             )
                         }
                     },
+                    onDownload = { sharedViewModel.downloadTrack(song.toTrack()) },
+                    onRemoveDownload = { sharedViewModel.removeDownload(song.videoId) },
                     onDelete = { localPlaylistViewModel.removeSong(song) },
                     onMoveUp = { localPlaylistViewModel.moveSong(index, index - 1) },
                     onMoveDown = { localPlaylistViewModel.moveSong(index, index + 1) },
@@ -232,9 +258,12 @@ fun LocalPlaylistScreen(
 private fun LocalSongRow(
     song: SongEntity,
     isEditMode: Boolean,
+    downloadState: Int,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     onClick: () -> Unit,
+    onDownload: () -> Unit,
+    onRemoveDownload: () -> Unit,
     onDelete: () -> Unit,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
@@ -276,6 +305,13 @@ private fun LocalSongRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (!isEditMode) {
+            DownloadButton(
+                state = downloadState,
+                onDownload = onDownload,
+                onRemove = onRemoveDownload,
             )
         }
         if (isEditMode) {

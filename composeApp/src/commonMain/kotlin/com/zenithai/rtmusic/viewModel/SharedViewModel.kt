@@ -1,28 +1,36 @@
 package com.zenithai.rtmusic.viewModel
 
 import androidx.lifecycle.viewModelScope
+import com.maxrave.domain.data.entities.DownloadState
 import com.maxrave.domain.data.entities.NewFormatEntity
 import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.manager.DataStoreManager.Values.TRUE
 import com.maxrave.domain.mediaservice.handler.ControlState
+import com.maxrave.domain.mediaservice.handler.DownloadHandler
 import com.maxrave.domain.mediaservice.handler.NowPlayingTrackState
 import com.maxrave.domain.mediaservice.handler.PlayerEvent
 import com.maxrave.domain.mediaservice.handler.PlaylistType
 import com.maxrave.domain.mediaservice.handler.QueueData
 import com.maxrave.domain.mediaservice.handler.SimpleMediaState
 import com.maxrave.domain.mediaservice.handler.SleepTimerState
+import com.maxrave.domain.repository.SongRepository
 import com.maxrave.domain.repository.StreamRepository
+import com.maxrave.domain.utils.toSongEntity
 import com.zenithai.rtmusic.analytics.AnalyticsEvent
 import com.zenithai.rtmusic.viewModel.base.BaseViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.koin.core.component.inject
 
 data class TimeLine(
     val current: Long = 0L,
@@ -85,6 +93,14 @@ class SharedViewModel(
             .map { it == TRUE }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
+    // ===== Downloads =====
+
+    private val downloadHandler: DownloadHandler by inject()
+    private val songRepository: SongRepository by inject()
+
+    /** Per-videoId live download state (see [DownloadState]); reflects both in-progress and persisted downloads. */
+    val downloadTask: StateFlow<Map<String, Int>> get() = downloadHandler.downloadTask
+
     init {
         mediaPlayerHandler.simpleMediaState
             .onEach { state ->
@@ -98,6 +114,51 @@ class SharedViewModel(
                         SimpleMediaState.Initial -> TimeLine()
                     }
             }.launchIn(viewModelScope)
+
+        // Use case 3: auto-download every streamed song. When the now-playing track changes to a new
+        // videoId that isn't already downloaded/downloading, kick off a download so it's kept offline.
+        mediaPlayerHandler.nowPlayingState
+            .map { it.track }
+            .filterNotNull()
+            .distinctUntilChangedBy { it.videoId }
+            .onEach { track ->
+                val state = downloadHandler.downloadTask.value[track.videoId] ?: DownloadState.STATE_NOT_DOWNLOADED
+                if (state == DownloadState.STATE_NOT_DOWNLOADED) {
+                    downloadTrack(track)
+                }
+            }.launchIn(viewModelScope)
+    }
+
+    /** Download a single track (use case 2). Safe to call repeatedly — the download manager de-dupes by id. */
+    fun downloadTrack(track: Track) {
+        if (track.videoId.isBlank()) return
+        analytics.logEvent(AnalyticsEvent.PLAYBACK_LOAD_FROM_TRACK, mapOf("action" to "download"))
+        viewModelScope.launch {
+            // Ensure the song row exists (insert is IGNORE-on-conflict, so it won't clobber existing state),
+            // then mark it preparing for instant UI feedback before the DownloadService takes over.
+            songRepository.insertSong(track.toSongEntity()).firstOrNull()
+            songRepository.updateDownloadState(track.videoId, DownloadState.STATE_PREPARING)
+            downloadHandler.downloadTrack(
+                videoId = track.videoId,
+                title = track.title,
+                thumbnail = track.thumbnails?.lastOrNull()?.url ?: "",
+            )
+        }
+    }
+
+    /** Download an entire list of tracks (use case 1). */
+    fun downloadTracks(tracks: List<Track>) {
+        tracks.forEach { downloadTrack(it) }
+    }
+
+    /** Remove a downloaded track (use case 4). */
+    fun removeDownload(videoId: String) {
+        if (videoId.isBlank()) return
+        analytics.logEvent(AnalyticsEvent.PLAYBACK_LOAD_FROM_TRACK, mapOf("action" to "remove_download"))
+        downloadHandler.removeDownload(videoId)
+        viewModelScope.launch {
+            songRepository.updateDownloadState(videoId, DownloadState.STATE_NOT_DOWNLOADED)
+        }
     }
 
     fun onUIEvent(event: PlayerEvent) {

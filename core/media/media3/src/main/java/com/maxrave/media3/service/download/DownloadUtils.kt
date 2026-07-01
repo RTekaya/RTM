@@ -15,9 +15,6 @@ import androidx.media3.exoplayer.offline.DownloadManager
 import androidx.media3.exoplayer.offline.DownloadNotificationHelper
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
-import coil3.ImageLoader
-import coil3.request.CachePolicy
-import coil3.request.ImageRequest
 import com.maxrave.common.MERGING_DATA_TYPE
 import com.maxrave.domain.data.entities.DownloadState
 import com.maxrave.domain.extension.now
@@ -165,24 +162,17 @@ internal class DownloadUtils(
     val downloadingVideoIds = MutableStateFlow<MutableSet<String>>(mutableSetOf())
 
     /**
-     * Use thumbnail to check video or audio
+     * Audio-only download. Earlier this inspected the thumbnail aspect ratio and, for
+     * "official video" tracks (16:9 thumbnail), ALSO downloaded the full 720p video stream —
+     * which for a music app wastes storage/bandwidth and makes downloads slow. The queue
+     * pairing logic in [init] already treats an audio-only completion (audio COMPLETED, video
+     * null) as [DownloadState.STATE_DOWNLOADED], so downloading just the audio is sufficient.
      */
     override suspend fun downloadTrack(
         videoId: String,
         title: String,
         thumbnail: String,
     ) {
-        var isVideo = false
-        val request =
-            ImageRequest
-                .Builder(context)
-                .data(thumbnail)
-                .diskCachePolicy(CachePolicy.ENABLED)
-                .build()
-        val imageResult = ImageLoader(context).execute(request)
-        if (imageResult.image?.height != imageResult.image?.width && imageResult.image != null) {
-            isVideo = true
-        }
         val downloadRequest =
             DownloadRequest
                 .Builder(videoId, videoId.toUri())
@@ -195,21 +185,6 @@ internal class DownloadUtils(
             downloadRequest,
             false,
         )
-        if (isVideo) {
-            val id = MERGING_DATA_TYPE.VIDEO + videoId
-            val downloadRequestVideo =
-                DownloadRequest
-                    .Builder(id, id.toUri())
-                    .setData("Video $title".toByteArray())
-                    .setCustomCacheKey(id)
-                    .build()
-            DownloadService.sendAddDownload(
-                context,
-                MusicDownloadService::class.java,
-                downloadRequestVideo,
-                false,
-            )
-        }
     }
 
     override fun removeDownload(videoId: String) {
@@ -362,6 +337,23 @@ internal class DownloadUtils(
                             else -> {
                             }
                         }
+                    }
+                }
+
+                override fun onDownloadRemoved(
+                    downloadManager: DownloadManager,
+                    download: Download,
+                ) {
+                    // Clear the removed download from both state maps, otherwise the UI would keep
+                    // showing the last-seen (removing) state — a stuck spinner instead of the
+                    // download icon.
+                    val id = download.request.id
+                    val songId =
+                        if (id.contains(MERGING_DATA_TYPE.VIDEO)) id.removePrefix(MERGING_DATA_TYPE.VIDEO) else id
+                    _downloads.update { it.toMutableMap().apply { remove(songId) } }
+                    _downloadTask.update { it.toMutableMap().apply { remove(songId) } }
+                    coroutineScope.launch {
+                        songRepository.updateDownloadState(songId, DownloadState.STATE_NOT_DOWNLOADED)
                     }
                 }
             },

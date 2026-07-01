@@ -35,7 +35,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.maxrave.common.Config
+import com.maxrave.domain.data.entities.DownloadState
 import com.maxrave.domain.data.model.browse.album.Track
+import com.zenithai.rtmusic.ui.component.DownloadButton
 import com.zenithai.rtmusic.viewModel.PlaylistViewModel
 import com.zenithai.rtmusic.viewModel.SharedViewModel
 import org.koin.compose.koinInject
@@ -49,6 +51,7 @@ fun PlaylistScreen(
     sharedViewModel: SharedViewModel = koinInject(),
 ) {
     val uiState by playlistViewModel.uiState.collectAsStateWithLifecycle()
+    val downloadTask by sharedViewModel.downloadTask.collectAsStateWithLifecycle()
 
     LaunchedEffect(id) { playlistViewModel.loadPlaylist(id) }
 
@@ -126,6 +129,7 @@ fun PlaylistScreen(
                         PlaylistTrackRow(
                             track = track,
                             trackNumber = index + 1,
+                            downloadState = downloadTask[track.videoId] ?: DownloadState.STATE_NOT_DOWNLOADED,
                             onClick = {
                                 sharedViewModel.playTrackList(
                                     tracks = playlist.tracks,
@@ -133,6 +137,8 @@ fun PlaylistScreen(
                                     type = Config.PLAYLIST_CLICK,
                                 )
                             },
+                            onDownload = { sharedViewModel.downloadTrack(track) },
+                            onRemoveDownload = { sharedViewModel.removeDownload(track.videoId) },
                         )
                     }
                     item { Spacer(Modifier.height(16.dp)) }
@@ -146,13 +152,16 @@ fun PlaylistScreen(
 private fun PlaylistTrackRow(
     track: Track,
     trackNumber: Int,
+    downloadState: Int,
     onClick: () -> Unit,
+    onDownload: () -> Unit,
+    onRemoveDownload: () -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(start = 20.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -179,5 +188,10 @@ private fun PlaylistTrackRow(
                 )
             }
         }
+        DownloadButton(
+            state = downloadState,
+            onDownload = onDownload,
+            onRemove = onRemoveDownload,
+        )
     }
 }

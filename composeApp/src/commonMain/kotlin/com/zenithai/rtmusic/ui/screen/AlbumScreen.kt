@@ -36,9 +36,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.maxrave.common.Config
+import com.maxrave.domain.data.entities.DownloadState
 import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.domain.utils.connectArtists
 import com.maxrave.domain.utils.toListName
+import com.zenithai.rtmusic.ui.component.DownloadButton
 import com.zenithai.rtmusic.viewModel.AlbumViewModel
 import com.zenithai.rtmusic.viewModel.SharedViewModel
 import org.koin.compose.koinInject
@@ -52,6 +54,7 @@ fun AlbumScreen(
     sharedViewModel: SharedViewModel = koinInject(),
 ) {
     val uiState by albumViewModel.uiState.collectAsStateWithLifecycle()
+    val downloadTask by sharedViewModel.downloadTask.collectAsStateWithLifecycle()
 
     LaunchedEffect(browseId) { albumViewModel.loadAlbum(browseId) }
 
@@ -132,6 +135,7 @@ fun AlbumScreen(
                         AlbumTrackRow(
                             track = track,
                             trackNumber = index + 1,
+                            downloadState = downloadTask[track.videoId] ?: DownloadState.STATE_NOT_DOWNLOADED,
                             onClick = {
                                 sharedViewModel.playTrackList(
                                     tracks = album.tracks,
@@ -139,6 +143,8 @@ fun AlbumScreen(
                                     type = Config.ALBUM_CLICK,
                                 )
                             },
+                            onDownload = { sharedViewModel.downloadTrack(track) },
+                            onRemoveDownload = { sharedViewModel.removeDownload(track.videoId) },
                         )
                     }
                     item { Spacer(Modifier.height(16.dp)) }
@@ -152,13 +158,16 @@ fun AlbumScreen(
 private fun AlbumTrackRow(
     track: Track,
     trackNumber: Int,
+    downloadState: Int,
     onClick: () -> Unit,
+    onDownload: () -> Unit,
+    onRemoveDownload: () -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(start = 20.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Track number
@@ -186,5 +195,10 @@ private fun AlbumTrackRow(
                 )
             }
         }
+        DownloadButton(
+            state = downloadState,
+            onDownload = onDownload,
+            onRemove = onRemoveDownload,
+        )
     }
 }
