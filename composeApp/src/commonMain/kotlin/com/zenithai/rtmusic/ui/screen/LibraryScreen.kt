@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -38,6 +39,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,7 +57,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.maxrave.common.Config
 import com.maxrave.domain.data.entities.LocalPlaylistEntity
+import com.maxrave.domain.data.entities.SongEntity
 import com.maxrave.domain.utils.toTrack
+import com.zenithai.rtmusic.ui.component.DownloadButton
 import com.zenithai.rtmusic.viewModel.LibraryViewModel
 import com.zenithai.rtmusic.viewModel.SharedViewModel
 import org.koin.compose.koinInject
@@ -72,11 +76,17 @@ fun LibraryScreen(
     sharedViewModel: SharedViewModel = koinInject(),
 ) {
     val uiState by libraryViewModel.uiState.collectAsStateWithLifecycle()
+    val downloadTask by sharedViewModel.downloadTask.collectAsStateWithLifecycle()
     var showCreateDialog by remember { mutableStateOf(false) }
     var selectedFilter by remember { mutableStateOf("Playlists") }
     var playlistToDelete by remember { mutableStateOf<Long?>(null) }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { libraryViewModel.refresh() }
+
+    // Keep the Downloaded tab in sync as downloads complete or get removed.
+    LaunchedEffect(downloadTask, selectedFilter) {
+        if (selectedFilter == "Downloaded") libraryViewModel.refresh()
+    }
 
     LazyColumn(
         modifier = Modifier
@@ -149,77 +159,113 @@ fun LibraryScreen(
             }
         }
 
-        // Liked songs pinned item
-        item {
-            LibraryRow(
-                artwork = {
+        if (selectedFilter == "Downloaded") {
+            // Downloaded songs list
+            itemsIndexed(uiState.downloadedSongs) { index, song ->
+                DownloadedSongRow(
+                    song = song,
+                    downloadState = downloadTask[song.videoId] ?: song.downloadState,
+                    onClick = {
+                        sharedViewModel.playTrackList(
+                            tracks = uiState.downloadedSongs.map { it.toTrack() },
+                            index = index,
+                            type = Config.PLAYLIST_CLICK,
+                            playlistName = "Downloaded",
+                        )
+                    },
+                    onRemoveDownload = { sharedViewModel.removeDownload(song.videoId) },
+                )
+            }
+
+            if (uiState.downloadedSongs.isEmpty()) {
+                item {
                     Box(
                         modifier = Modifier
-                            .size(56.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(Color(0xFF4A3F8F)),
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 32.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(
-                            Icons.Filled.Favorite,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(24.dp),
+                        Text(
+                            text = "No downloaded songs yet. Tap the download icon on a song to keep it offline.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                },
-                title = "Liked Songs",
-                subtitle = "Playlist • ${uiState.likedSongs.size} songs",
-                onClick = {
-                    uiState.likedSongs.firstOrNull()?.let {
-                        sharedViewModel.loadMediaItemFromTrack(it.toTrack(), Config.SONG_CLICK)
-                    }
-                },
-            )
-        }
+                }
+            }
+        } else {
+            // Liked songs pinned item
+            item {
+                LibraryRow(
+                    artwork = {
+                        Box(
+                            modifier = Modifier
+                                .size(56.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(Color(0xFF4A3F8F)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Filled.Favorite,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
+                    },
+                    title = "Liked Songs",
+                    subtitle = "Playlist • ${uiState.likedSongs.size} songs",
+                    onClick = {
+                        uiState.likedSongs.firstOrNull()?.let {
+                            sharedViewModel.loadMediaItemFromTrack(it.toTrack(), Config.SONG_CLICK)
+                        }
+                    },
+                )
+            }
 
-        // Spotify import CTA row
-        item {
-            LibraryRow(
-                artwork = {
+            // Spotify import CTA row
+            item {
+                LibraryRow(
+                    artwork = {
+                        Box(
+                            modifier = Modifier
+                                .size(56.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(Color(0xFF1DB954)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text("S", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                        }
+                    },
+                    title = "Import from Spotify",
+                    subtitle = "Playlist",
+                    onClick = onOpenSpotifyImport,
+                )
+            }
+
+            // Local playlists
+            items(uiState.localPlaylists) { playlist ->
+                PlaylistRow(
+                    playlist = playlist,
+                    onClick = { onOpenPlaylist(playlist.id) },
+                    onDeleteRequest = { playlistToDelete = playlist.id },
+                )
+            }
+
+            if (uiState.localPlaylists.isEmpty()) {
+                item {
                     Box(
                         modifier = Modifier
-                            .size(56.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(Color(0xFF1DB954)),
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 32.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("S", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                        Text(
+                            text = "No playlists yet. Tap + to create one.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
-                },
-                title = "Import from Spotify",
-                subtitle = "Playlist",
-                onClick = onOpenSpotifyImport,
-            )
-        }
-
-        // Local playlists
-        items(uiState.localPlaylists) { playlist ->
-            PlaylistRow(
-                playlist = playlist,
-                onClick = { onOpenPlaylist(playlist.id) },
-                onDeleteRequest = { playlistToDelete = playlist.id },
-            )
-        }
-
-        if (uiState.localPlaylists.isEmpty()) {
-            item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 32.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = "No playlists yet. Tap + to create one.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                 }
             }
         }
@@ -289,6 +335,61 @@ private fun LibraryRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+@Composable
+private fun DownloadedSongRow(
+    song: SongEntity,
+    downloadState: Int,
+    onClick: () -> Unit,
+    onRemoveDownload: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(56.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainer),
+        ) {
+            song.thumbnails?.let { thumb ->
+                AsyncImage(
+                    model = thumb,
+                    contentDescription = song.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.matchParentSize(),
+                )
+            }
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = song.title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = song.artistName?.joinToString(", ") ?: "",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        DownloadButton(
+            state = downloadState,
+            onDownload = {},
+            onRemove = onRemoveDownload,
+        )
     }
 }
 
