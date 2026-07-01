@@ -362,6 +362,9 @@ private fun QueueRow(
 }
 
 private fun formatMs(ms: Long): String {
+    // Duration is unknown (C.TIME_UNSET) until the player has prepared the track; guard against
+    // the negative/garbage value so the time label doesn't show e.g. "-153722867280912:-55".
+    if (ms <= 0) return "0:00"
     val totalSec = ms / 1000
     val min = totalSec / 60
     val sec = totalSec % 60

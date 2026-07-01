@@ -8,6 +8,7 @@ import com.maxrave.domain.manager.DataStoreManager.Values.TRUE
 import com.maxrave.domain.mediaservice.handler.ControlState
 import com.maxrave.domain.mediaservice.handler.NowPlayingTrackState
 import com.maxrave.domain.mediaservice.handler.PlayerEvent
+import com.maxrave.domain.mediaservice.handler.PlaylistType
 import com.maxrave.domain.mediaservice.handler.QueueData
 import com.maxrave.domain.mediaservice.handler.SimpleMediaState
 import com.maxrave.domain.mediaservice.handler.SleepTimerState
@@ -129,6 +130,39 @@ class SharedViewModel(
         analytics.logEvent(AnalyticsEvent.PLAYBACK_LOAD_FROM_TRACK, mapOf("type" to type))
         viewModelScope.launch {
             mediaPlayerHandler.loadMediaItem(anyTrack = track, type = type, index = index)
+        }
+    }
+
+    /**
+     * Play a known list of tracks (a local playlist, remote playlist, or album) starting at
+     * [index]. This MUST seed the queue's `listTracks` via [setQueueData] BEFORE loading the
+     * media item — otherwise the handler's `loadPlaylistOrAlbum`/`load` path rebuilds the queue
+     * from whatever `listTracks` happened to be left over from the previous playback (e.g. the
+     * radio of a previously played song), so the playlist would play a stale/unrelated queue.
+     * See the "Youssef" playlist bug.
+     */
+    fun playTrackList(
+        tracks: List<Track>,
+        index: Int,
+        type: String,
+        playlistName: String? = null,
+        playlistId: String? = null,
+        playlistType: PlaylistType = PlaylistType.PLAYLIST,
+    ) {
+        if (tracks.isEmpty()) return
+        val startIndex = index.coerceIn(0, tracks.lastIndex)
+        analytics.logEvent(AnalyticsEvent.PLAYBACK_LOAD_FROM_TRACK, mapOf("type" to type))
+        setQueueData(
+            QueueData.Data(
+                listTracks = tracks,
+                firstPlayedTrack = tracks[startIndex],
+                playlistId = playlistId,
+                playlistName = playlistName,
+                playlistType = playlistType,
+            ),
+        )
+        viewModelScope.launch {
+            mediaPlayerHandler.loadMediaItem(anyTrack = tracks[startIndex], type = type, index = startIndex)
         }
     }
 

@@ -50,6 +50,7 @@ import coil3.compose.AsyncImage
 import com.maxrave.common.Config
 import com.maxrave.domain.data.entities.SongEntity
 import com.maxrave.domain.data.model.searchResult.songs.SongsResult
+import com.maxrave.domain.mediaservice.handler.PlaylistType
 import com.maxrave.domain.utils.toTrack
 import com.zenithai.rtmusic.viewModel.LocalPlaylistViewModel
 import com.zenithai.rtmusic.viewModel.SharedViewModel
@@ -130,8 +131,15 @@ fun LocalPlaylistScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Button(
                             onClick = {
-                                uiState.tracks.firstOrNull()?.let {
-                                    sharedViewModel.loadMediaItemFromTrack(it.toTrack(), Config.PLAYLIST_CLICK)
+                                if (uiState.tracks.isNotEmpty()) {
+                                    sharedViewModel.playTrackList(
+                                        tracks = uiState.tracks.map { it.toTrack() },
+                                        index = 0,
+                                        type = Config.PLAYLIST_CLICK,
+                                        playlistName = uiState.playlist?.title,
+                                        playlistId = uiState.playlist?.id?.let { "LC$it" },
+                                        playlistType = PlaylistType.LOCAL_PLAYLIST,
+                                    )
                                 }
                             },
                             shape = RoundedCornerShape(20.dp),
@@ -190,7 +198,14 @@ fun LocalPlaylistScreen(
                     canMoveDown = index < uiState.tracks.lastIndex,
                     onClick = {
                         if (!uiState.isEditMode) {
-                            sharedViewModel.loadMediaItemFromTrack(song.toTrack(), Config.PLAYLIST_CLICK)
+                            sharedViewModel.playTrackList(
+                                tracks = uiState.tracks.map { it.toTrack() },
+                                index = index,
+                                type = Config.PLAYLIST_CLICK,
+                                playlistName = uiState.playlist?.title,
+                                playlistId = uiState.playlist?.id?.let { "LC$it" },
+                                playlistType = PlaylistType.LOCAL_PLAYLIST,
+                            )
                         }
                     },
                     onDelete = { localPlaylistViewModel.removeSong(song) },

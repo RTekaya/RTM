@@ -132,7 +132,13 @@ fun AlbumScreen(
                         AlbumTrackRow(
                             track = track,
                             trackNumber = index + 1,
-                            onClick = { sharedViewModel.loadMediaItemFromTrack(track, Config.ALBUM_CLICK) },
+                            onClick = {
+                                sharedViewModel.playTrackList(
+                                    tracks = album.tracks,
+                                    index = index,
+                                    type = Config.ALBUM_CLICK,
+                                )
+                            },
                         )
                     }
                     item { Spacer(Modifier.height(16.dp)) }

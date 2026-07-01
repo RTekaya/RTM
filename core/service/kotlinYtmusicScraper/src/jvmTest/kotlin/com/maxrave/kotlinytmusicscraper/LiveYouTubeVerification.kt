@@ -51,4 +51,33 @@ class LiveYouTubeVerification {
             println("next() returned ${next.items.size} item(s); first = ${next.items.firstOrNull()?.title}")
             assertTrue(next.items.isNotEmpty(), "Expected a non-empty radio queue from next()")
         }
+
+    /**
+     * Does the radio queue (`next`) come back empty for non-US regions? The app derives gl/hl from
+     * the device Locale, so a user in e.g. Tunisia sends gl=TN/hl=ar — this reproduces that.
+     */
+    @Test
+    fun nextAcrossRegions() =
+        runTest {
+            val original = java.util.Locale.getDefault()
+            val locales =
+                listOf(
+                    java.util.Locale("en", "US"),
+                    java.util.Locale("fr", "FR"),
+                    java.util.Locale("ar", "TN"),
+                    java.util.Locale("fr", "TN"),
+                    java.util.Locale("ar", "SA"),
+                )
+            try {
+                for (loc in locales) {
+                    java.util.Locale.setDefault(loc)
+                    val youtube = YouTube()
+                    val result = youtube.next(WatchEndpoint(videoId = "BQ0mxQXmLsk"))
+                    val count = result.getOrNull()?.items?.size ?: -1
+                    println("gl=${loc.country} hl=${loc.language} -> next() items=$count err=${result.exceptionOrNull()?.message}")
+                }
+            } finally {
+                java.util.Locale.setDefault(original)
+            }
+        }
 }
