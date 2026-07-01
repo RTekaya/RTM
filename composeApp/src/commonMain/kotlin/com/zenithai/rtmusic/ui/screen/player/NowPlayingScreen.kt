@@ -25,11 +25,19 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.RepeatOne
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,7 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.maxrave.domain.data.model.browse.album.Track
 import com.maxrave.domain.mediaservice.handler.PlayerEvent
-import com.zenithai.rtmusic.ui.component.PlayerControlLayout
+import com.maxrave.domain.mediaservice.handler.RepeatState
 import com.zenithai.rtmusic.viewModel.SharedViewModel
 import org.koin.compose.koinInject
 
@@ -66,10 +74,18 @@ fun NowPlayingScreen(
 
     var showQueue by remember { mutableStateOf(false) }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+    // Explicit color roles — this screen is an overlay OUTSIDE the app's Scaffold/Surface,
+    // so we must never rely on the ambient LocalContentColor (which defaults to black and
+    // made the transport icons invisible on the dark background). Every color is forced.
+    val bg = MaterialTheme.colorScheme.background
+    val onBg = MaterialTheme.colorScheme.onSurface
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val accent = MaterialTheme.colorScheme.primary
+
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = bg,
+        contentColor = onBg,
     ) {
         Column(
             modifier = Modifier
@@ -77,7 +93,7 @@ fun NowPlayingScreen(
                 .windowInsetsPadding(WindowInsets.systemBars)
                 .padding(horizontal = 24.dp),
         ) {
-            // Top bar — collapse + "playing from" + queue toggle
+            // Top bar — close + "playing from" + queue toggle
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -88,8 +104,8 @@ fun NowPlayingScreen(
                     Icon(
                         imageVector = Icons.Filled.KeyboardArrowDown,
                         contentDescription = "Close",
-                        modifier = Modifier.size(28.dp),
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(30.dp),
+                        tint = onBg,
                     )
                 }
                 Column(
@@ -103,12 +119,12 @@ fun NowPlayingScreen(
                             letterSpacing = 1.5.sp,
                             fontWeight = FontWeight.SemiBold,
                         ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = muted,
                     )
                     Text(
                         text = nowPlaying.mediaItem.metadata.artist ?: "RTMusic",
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = onBg,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -117,15 +133,13 @@ fun NowPlayingScreen(
                     Icon(
                         imageVector = Icons.Filled.LibraryMusic,
                         contentDescription = if (showQueue) "Show artwork" else "Show queue",
-                        modifier = Modifier.size(22.dp),
-                        tint = if (showQueue) MaterialTheme.colorScheme.primary
-                               else MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(24.dp),
+                        tint = if (showQueue) accent else onBg,
                     )
                 }
             }
 
             // Flexible middle area — shrinks so the controls below always stay on screen.
-            // Shows either the artwork (default) or the queue list (toggle).
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -137,7 +151,7 @@ fun NowPlayingScreen(
                         Text(
                             text = "Up next",
                             style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = muted,
                             modifier = Modifier.padding(bottom = 8.dp),
                         )
                         LazyColumn(modifier = Modifier.fillMaxSize()) {
@@ -145,14 +159,16 @@ fun NowPlayingScreen(
                                 QueueRow(
                                     track = track,
                                     isPlaying = index == currentIndex,
+                                    accent = accent,
+                                    onBg = onBg,
+                                    muted = muted,
                                     onClick = { sharedViewModel.playMediaItemInQueue(index) },
                                 )
                             }
                         }
                     }
                 } else {
-                    // Centered square artwork sized to fit the available space —
-                    // never larger than the shorter side, so it can't push controls off-screen.
+                    // Centered square artwork, never larger than the shorter side.
                     BoxWithConstraints(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center,
@@ -175,9 +191,9 @@ fun NowPlayingScreen(
                 }
             }
 
-            // ===== Fixed controls block — always visible =====
+            // ===== Fixed controls block — always visible, all colors forced =====
 
-            // Title + like button
+            // Title + like
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -186,7 +202,7 @@ fun NowPlayingScreen(
                     Text(
                         text = nowPlaying.mediaItem.metadata.title ?: "",
                         style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = onBg,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -194,7 +210,7 @@ fun NowPlayingScreen(
                     Text(
                         text = nowPlaying.mediaItem.metadata.artist ?: "",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = muted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -203,9 +219,8 @@ fun NowPlayingScreen(
                     Icon(
                         imageVector = if (controlState.isLiked) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                         contentDescription = if (controlState.isLiked) "Unlike" else "Like",
-                        tint = if (controlState.isLiked) MaterialTheme.colorScheme.primary
-                               else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(26.dp),
+                        tint = if (controlState.isLiked) accent else muted,
+                        modifier = Modifier.size(28.dp),
                     )
                 }
             }
@@ -220,8 +235,8 @@ fun NowPlayingScreen(
                 },
                 modifier = Modifier.fillMaxWidth(),
                 colors = SliderDefaults.colors(
-                    thumbColor = MaterialTheme.colorScheme.onSurface,
-                    activeTrackColor = MaterialTheme.colorScheme.onSurface,
+                    thumbColor = onBg,
+                    activeTrackColor = onBg,
                     inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 ),
             )
@@ -231,30 +246,67 @@ fun NowPlayingScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text(
-                    text = formatMs(timeline.current),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = formatMs(timeline.total),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Text(formatMs(timeline.current), style = MaterialTheme.typography.labelSmall, color = muted)
+                Text(formatMs(timeline.total), style = MaterialTheme.typography.labelSmall, color = muted)
             }
 
             Spacer(Modifier.height(12.dp))
 
-            // Transport controls — shuffle / prev / play / next / repeat
+            // Transport controls — inline with explicit tints, larger touch targets
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                PlayerControlLayout(
-                    controlState = controlState,
-                    onEvent = sharedViewModel::onUIEvent,
-                    showShuffleRepeat = true,
-                )
+                IconButton(onClick = { sharedViewModel.onUIEvent(PlayerEvent.Shuffle) }) {
+                    Icon(
+                        imageVector = Icons.Filled.Shuffle,
+                        contentDescription = "Shuffle",
+                        modifier = Modifier.size(24.dp),
+                        tint = if (controlState.isShuffle) accent else muted,
+                    )
+                }
+                IconButton(onClick = { sharedViewModel.onUIEvent(PlayerEvent.Previous) }) {
+                    Icon(
+                        imageVector = Icons.Filled.SkipPrevious,
+                        contentDescription = "Previous",
+                        modifier = Modifier.size(38.dp),
+                        tint = onBg,
+                    )
+                }
+                // Play / pause — big filled accent circle
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(68.dp)
+                        .clip(CircleShape)
+                        .background(accent)
+                        .clickable { sharedViewModel.onUIEvent(PlayerEvent.PlayPause) },
+                ) {
+                    Icon(
+                        imageVector = if (controlState.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                        contentDescription = if (controlState.isPlaying) "Pause" else "Play",
+                        modifier = Modifier.size(34.dp),
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                    )
+                }
+                IconButton(onClick = { sharedViewModel.onUIEvent(PlayerEvent.Next) }) {
+                    Icon(
+                        imageVector = Icons.Filled.SkipNext,
+                        contentDescription = "Next",
+                        modifier = Modifier.size(38.dp),
+                        tint = onBg,
+                    )
+                }
+                IconButton(onClick = { sharedViewModel.onUIEvent(PlayerEvent.Repeat) }) {
+                    Icon(
+                        imageVector = if (controlState.repeatState == RepeatState.One)
+                            Icons.Filled.RepeatOne else Icons.Filled.Repeat,
+                        contentDescription = "Repeat",
+                        modifier = Modifier.size(24.dp),
+                        tint = if (controlState.repeatState == RepeatState.None) muted else accent,
+                    )
+                }
             }
 
             Spacer(Modifier.height(16.dp))
@@ -266,16 +318,16 @@ fun NowPlayingScreen(
 private fun QueueRow(
     track: Track,
     isPlaying: Boolean,
+    accent: Color,
+    onBg: Color,
+    muted: Color,
     onClick: () -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .background(
-                if (isPlaying) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
-                else Color.Transparent
-            )
+            .background(if (isPlaying) accent.copy(alpha = 0.1f) else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -284,7 +336,7 @@ private fun QueueRow(
             Text(
                 text = track.title,
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                color = if (isPlaying) accent else onBg,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -292,7 +344,7 @@ private fun QueueRow(
                 Text(
                     text = artist,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = muted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -303,7 +355,7 @@ private fun QueueRow(
                 modifier = Modifier
                     .size(6.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary),
+                    .background(accent),
             )
         }
     }
