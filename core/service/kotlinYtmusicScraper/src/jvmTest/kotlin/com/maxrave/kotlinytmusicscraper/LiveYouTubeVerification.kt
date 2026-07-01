@@ -1,5 +1,6 @@
 package com.maxrave.kotlinytmusicscraper
 
+import com.maxrave.kotlinytmusicscraper.models.WatchEndpoint
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -38,5 +39,16 @@ class LiveYouTubeVerification {
                     ?.url
             println("player() resolved mediaType=$mediaType streamUrl=$streamUrl")
             assertTrue(!streamUrl.isNullOrBlank(), "Expected a resolved, playable stream URL")
+        }
+
+    @Test
+    fun nextReturnsRadioQueue() =
+        runTest {
+            val youtube = YouTube()
+            // "Havana" — Camila Cabello. This is the endpoint that builds the "Up next" queue.
+            val result = youtube.next(WatchEndpoint(videoId = "BQ0mxQXmLsk"))
+            val next = result.getOrThrow()
+            println("next() returned ${next.items.size} item(s); first = ${next.items.firstOrNull()?.title}")
+            assertTrue(next.items.isNotEmpty(), "Expected a non-empty radio queue from next()")
         }
 }

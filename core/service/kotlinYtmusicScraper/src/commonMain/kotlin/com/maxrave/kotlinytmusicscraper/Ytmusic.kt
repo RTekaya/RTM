@@ -32,6 +32,7 @@ import com.maxrave.logger.Logger
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.ProxyConfig
 import io.ktor.client.plugins.HttpRedirect
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.compression.ContentEncoding
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
@@ -161,6 +162,15 @@ class Ytmusic {
             install(HttpRedirect) {
                 checkHttpMethod = false
                 allowHttpsDowngrade = true
+            }
+            // Without this, the engine's default read timeout (OkHttp ≈ 10s) is used, and on slow
+            // mobile networks the InnerTube calls that build the queue (next/browse) time out with a
+            // "Socket timeout has expired" error — leaving the Up-next queue empty and the next
+            // button dead. Generous timeouts give constrained connections room to finish.
+            install(HttpTimeout) {
+                requestTimeoutMillis = 30_000
+                connectTimeoutMillis = 30_000
+                socketTimeoutMillis = 30_000
             }
             install(Logging) {
                 logger = io.ktor.client.plugins.logging.Logger.DEFAULT

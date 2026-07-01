@@ -25,6 +25,7 @@ import com.maxrave.kotlinytmusicscraper.parser.getPlaylistContinuation
 import com.maxrave.logger.Logger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -377,19 +378,26 @@ internal class SongRepositoryImpl(
 
     override fun getRelatedData(videoId: String): Flow<Resource<Pair<List<Track>, String?>>> =
         flow {
-            runCatching {
-                youTube
-                    .next(WatchEndpoint(videoId = videoId))
-                    .onSuccess { next ->
-                        val data: ArrayList<SongItem> = arrayListOf()
-                        data.addAll(next.items.filter { it.id != videoId }.toSet())
-                        val nextContinuation = next.continuation
-                        emit(Resource.Success<Pair<List<Track>, String?>>(Pair(data.toListTrack().toList(), nextContinuation)))
-                    }.onFailure { exception ->
-                        exception.printStackTrace()
-                        emit(Resource.Error<Pair<List<Track>, String?>>(exception.message.toString()))
-                    }
+            // Retry with backoff: on constrained mobile networks the InnerTube `next` call
+            // (which builds the Up-next queue) can transiently time out. A single failure used to
+            // leave the queue empty forever with no recovery, so we retry a few times before
+            // surfacing an error.
+            val maxAttempts = 3
+            var lastError: String? = null
+            for (attempt in 1..maxAttempts) {
+                val result = youTube.next(WatchEndpoint(videoId = videoId))
+                if (result.isSuccess) {
+                    val next = result.getOrThrow()
+                    val data: ArrayList<SongItem> = arrayListOf()
+                    data.addAll(next.items.filter { it.id != videoId }.toSet())
+                    emit(Resource.Success<Pair<List<Track>, String?>>(Pair(data.toListTrack().toList(), next.continuation)))
+                    return@flow
+                }
+                lastError = result.exceptionOrNull()?.message
+                result.exceptionOrNull()?.printStackTrace()
+                if (attempt < maxAttempts) delay(1000L * attempt)
             }
+            emit(Resource.Error<Pair<List<Track>, String?>>(lastError ?: "Failed to load related songs"))
         }.flowOn(Dispatchers.Default)
 
     override fun getRadioFromEndpoint(endpoint: YouTubeWatchEndpoint): Flow<Resource<Pair<List<Track>, String?>>> =
