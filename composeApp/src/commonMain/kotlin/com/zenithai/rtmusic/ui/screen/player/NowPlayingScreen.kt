@@ -4,15 +4,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
@@ -21,8 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +33,9 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,6 +64,8 @@ fun NowPlayingScreen(
     val queueData by sharedViewModel.queueData.collectAsStateWithLifecycle()
     val currentIndex by sharedViewModel.currentSongIndex.collectAsStateWithLifecycle()
 
+    var showQueue by remember { mutableStateOf(false) }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -67,13 +74,14 @@ fun NowPlayingScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.systemBars)
                 .padding(horizontal = 24.dp),
         ) {
-            // Top bar — collapse + "playing from" + more
+            // Top bar — collapse + "playing from" + queue toggle
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 16.dp),
+                    .padding(top = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onClose) {
@@ -105,35 +113,69 @@ fun NowPlayingScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                IconButton(onClick = {}) {
+                IconButton(onClick = { showQueue = !showQueue }) {
                     Icon(
-                        imageVector = Icons.Filled.MoreVert,
-                        contentDescription = "More options",
+                        imageVector = Icons.Filled.LibraryMusic,
+                        contentDescription = if (showQueue) "Show artwork" else "Show queue",
                         modifier = Modifier.size(22.dp),
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        tint = if (showQueue) MaterialTheme.colorScheme.primary
+                               else MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }
 
-            Spacer(Modifier.height(28.dp))
-
-            // Artwork card — square, larger rounded corners
+            // Flexible middle area — shrinks so the controls below always stay on screen.
+            // Shows either the artwork (default) or the queue list (toggle).
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainer),
+                    .weight(1f)
+                    .padding(vertical = 16.dp),
             ) {
-                AsyncImage(
-                    model = nowPlaying.mediaItem.metadata.artworkUri,
-                    contentDescription = nowPlaying.mediaItem.metadata.title,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.matchParentSize(),
-                )
+                if (showQueue) {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        Text(
+                            text = "Up next",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(bottom = 8.dp),
+                        )
+                        LazyColumn(modifier = Modifier.fillMaxSize()) {
+                            itemsIndexed(queueData?.data?.listTracks ?: emptyList()) { index, track ->
+                                QueueRow(
+                                    track = track,
+                                    isPlaying = index == currentIndex,
+                                    onClick = { sharedViewModel.playMediaItemInQueue(index) },
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    // Centered square artwork sized to fit the available space —
+                    // never larger than the shorter side, so it can't push controls off-screen.
+                    BoxWithConstraints(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        val side = minOf(maxWidth, maxHeight)
+                        Box(
+                            modifier = Modifier
+                                .size(side)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainer),
+                        ) {
+                            AsyncImage(
+                                model = nowPlaying.mediaItem.metadata.artworkUri,
+                                contentDescription = nowPlaying.mediaItem.metadata.title,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.matchParentSize(),
+                            )
+                        }
+                    }
+                }
             }
 
-            Spacer(Modifier.height(28.dp))
+            // ===== Fixed controls block — always visible =====
 
             // Title + like button
             Row(
@@ -168,7 +210,7 @@ fun NowPlayingScreen(
                 }
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
 
             // Progress slider
             Slider(
@@ -201,9 +243,9 @@ fun NowPlayingScreen(
                 )
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(12.dp))
 
-            // Transport controls
+            // Transport controls — shuffle / prev / play / next / repeat
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,
@@ -215,27 +257,7 @@ fun NowPlayingScreen(
                 )
             }
 
-            Spacer(Modifier.height(20.dp))
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Spacer(Modifier.height(8.dp))
-
-            Text(
-                text = "Up next",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 4.dp),
-            )
-
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
-                itemsIndexed(queueData?.data?.listTracks ?: emptyList()) { index, track ->
-                    QueueRow(
-                        track = track,
-                        isPlaying = index == currentIndex,
-                        onClick = { sharedViewModel.playMediaItemInQueue(index) },
-                    )
-                }
-            }
+            Spacer(Modifier.height(16.dp))
         }
     }
 }
