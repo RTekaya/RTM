@@ -67,4 +67,13 @@ class AiClient {
 
             result
         }
+
+    suspend fun generateListeningPlaylist(
+        historyTracks: List<Pair<String, String>>,
+        maxNewSuggestions: Int = 10,
+    ): Result<PlaylistSuggestionResponse> =
+        runCatching {
+            aiService?.generateListeningPlaylist(historyTracks, maxNewSuggestions)
+                ?: throw IllegalStateException("AI service is not initialized. Please set host and apiKey.")
+        }
 }

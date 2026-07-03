@@ -1,6 +1,7 @@
 package com.maxrave.data.di
 
 import com.maxrave.data.repository.AccountRepositoryImpl
+import com.maxrave.data.repository.AiPlaylistRepositoryImpl
 import com.maxrave.data.repository.AlbumRepositoryImpl
 import com.maxrave.data.repository.AnalyticsRepositoryImpl
 import com.maxrave.data.repository.ArtistRepositoryImpl
@@ -16,6 +17,7 @@ import com.maxrave.data.repository.SpotifyImportRepositoryImpl
 import com.maxrave.data.repository.StreamRepositoryImpl
 import com.maxrave.data.repository.UpdateRepositoryImpl
 import com.maxrave.domain.repository.AccountRepository
+import com.maxrave.domain.repository.AiPlaylistRepository
 import com.maxrave.domain.repository.AlbumRepository
 import com.maxrave.domain.repository.AnalyticsRepository
 import com.maxrave.domain.repository.ArtistRepository
@@ -95,5 +97,9 @@ val repositoryModule =
 
         single<SpotifyImportRepository>(createdAtStart = true) {
             SpotifyImportRepositoryImpl(get(), get(), get(), get())
+        }
+
+        single<AiPlaylistRepository>(createdAtStart = true) {
+            AiPlaylistRepositoryImpl(get(), get(), get(), get(), get())
         }
     }

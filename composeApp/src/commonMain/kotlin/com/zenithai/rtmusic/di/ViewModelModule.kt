@@ -28,12 +28,12 @@ val viewModelModule =
         single<AnalyticsTracker> { createAnalyticsTracker() }
         single { SharedViewModel(get(), get()) }
 
-        viewModel { HomeViewModel(get()) }
+        viewModel { HomeViewModel(get(), get()) }
         viewModel { SearchViewModel(get()) }
         viewModel { AlbumViewModel(get()) }
         viewModel { ArtistViewModel(get()) }
         viewModel { PlaylistViewModel(get()) }
-        viewModel { LibraryViewModel(get(), get()) }
+        viewModel { LibraryViewModel(get(), get(), get()) }
         viewModel { LocalPlaylistViewModel(get(), get()) }
         viewModel { SettingsViewModel(get(), get()) }
         viewModel { LogInViewModel(get(), get()) }

@@ -75,6 +75,8 @@ object AnalyticsEvent {
     const val LIBRARY_OPEN_LOCAL_PLAYLIST = "library_open_local_playlist"
     const val LIBRARY_OPEN_SETTINGS = "library_open_settings"
     const val LIBRARY_OPEN_SPOTIFY_IMPORT = "library_open_spotify_import"
+    const val LIBRARY_GENERATE_AI_PLAYLIST = "library_generate_ai_playlist"
+    const val ERROR_LIBRARY_GENERATE_AI_PLAYLIST = "error_library_generate_ai_playlist"
 
     // Album / Artist / Playlist
     const val ALBUM_LOAD = "album_load"

@@ -22,12 +22,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
@@ -60,6 +62,7 @@ import com.maxrave.domain.data.entities.LocalPlaylistEntity
 import com.maxrave.domain.data.entities.SongEntity
 import com.maxrave.domain.utils.toTrack
 import com.zenithai.rtmusic.ui.component.DownloadButton
+import com.zenithai.rtmusic.viewModel.AiPlaylistUiState
 import com.zenithai.rtmusic.viewModel.LibraryViewModel
 import com.zenithai.rtmusic.viewModel.SharedViewModel
 import org.koin.compose.koinInject
@@ -119,6 +122,25 @@ fun LibraryScreen(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp),
                         )
+                    }
+                    IconButton(
+                        onClick = { if (uiState.aiPlaylistState !is AiPlaylistUiState.Loading) libraryViewModel.generateAiPlaylist() },
+                        modifier = Modifier.size(36.dp),
+                    ) {
+                        if (uiState.aiPlaylistState is AiPlaylistUiState.Loading) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        } else {
+                            Icon(
+                                Icons.Filled.AutoAwesome,
+                                contentDescription = "Generate AI playlist from last week",
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
                     }
                     IconButton(
                         onClick = { showCreateDialog = true },
@@ -301,6 +323,34 @@ fun LibraryScreen(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             shape = RoundedCornerShape(20.dp),
         )
+    }
+
+    when (val aiState = uiState.aiPlaylistState) {
+        is AiPlaylistUiState.Success -> {
+            AlertDialog(
+                onDismissRequest = { libraryViewModel.dismissAiPlaylistState() },
+                title = { Text("AI playlist created") },
+                text = { Text("\"${aiState.playlistName}\" — ${aiState.trackCount} songs, based on your last week of listening.") },
+                confirmButton = {
+                    TextButton(onClick = { libraryViewModel.dismissAiPlaylistState() }) { Text("Nice") }
+                },
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shape = RoundedCornerShape(20.dp),
+            )
+        }
+        is AiPlaylistUiState.Error -> {
+            AlertDialog(
+                onDismissRequest = { libraryViewModel.dismissAiPlaylistState() },
+                title = { Text("Couldn't create AI playlist") },
+                text = { Text(aiState.message) },
+                confirmButton = {
+                    TextButton(onClick = { libraryViewModel.dismissAiPlaylistState() }) { Text("OK") }
+                },
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shape = RoundedCornerShape(20.dp),
+            )
+        }
+        else -> {}
     }
 }
 

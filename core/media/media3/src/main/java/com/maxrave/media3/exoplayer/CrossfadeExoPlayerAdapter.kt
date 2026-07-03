@@ -358,6 +358,18 @@ internal class CrossfadeExoPlayerAdapter(
 
                 override fun seekToPreviousMediaItem(): Unit = this@CrossfadeExoPlayerAdapter.seekToPreviousMediaItem()
             }
+
+        // Bridge repeat-mode state to MediaSession (see DelegatingForwardingPlayer.RepeatModeProvider
+        // kdoc) so Android Auto's native repeat button reflects and can drive this adapter's own
+        // repeat handling, instead of the underlying (always-OFF, never-touched) ExoPlayer repeatMode.
+        forwardingPlayer.repeatModeProvider =
+            object : DelegatingForwardingPlayer.RepeatModeProvider {
+                override fun getRepeatMode(): Int = this@CrossfadeExoPlayerAdapter.repeatMode
+
+                override fun setRepeatMode(repeatMode: Int) {
+                    this@CrossfadeExoPlayerAdapter.repeatMode = repeatMode
+                }
+            }
     }
 
     // ========== ExoPlayer Instance Factory ==========
@@ -1007,6 +1019,9 @@ internal class CrossfadeExoPlayerAdapter(
             if (internalRepeatMode == value) return
             internalRepeatMode = value
             listeners.forEach { it.onRepeatModeChanged(value) }
+            // Push to MediaSession so Android Auto's native repeat button reflects the change,
+            // regardless of whether it originated from the phone UI or Android Auto itself.
+            forwardingPlayer.notifyRepeatModeChanged(value)
         }
 
     override var playWhenReady: Boolean

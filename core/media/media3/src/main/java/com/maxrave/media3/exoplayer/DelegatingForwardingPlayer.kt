@@ -78,6 +78,54 @@ internal class DelegatingForwardingPlayer(
      */
     var playlistNavigationProvider: PlaylistNavigationProvider? = null
 
+    // ========== Repeat Mode Provider ==========
+
+    /**
+     * Bridges repeat-mode get/set to [CrossfadeExoPlayerAdapter]'s own repeat state.
+     *
+     * [CrossfadeExoPlayerAdapter] manages track-advancement/looping manually (each underlying
+     * ExoPlayer only ever holds 1 MediaItem, so ExoPlayer's native repeat handling never applies) —
+     * its `internalRepeatMode` is the real source of truth, not the underlying ExoPlayer's own
+     * (always-OFF, never-touched) `repeatMode`. Without this bridge, MediaSession — and therefore
+     * Android Auto's native repeat button, which reads/writes [Player.getRepeatMode]/[Player.setRepeatMode]
+     * directly on the session player — never sees the app's real repeat state and never has any
+     * effect when tapped.
+     */
+    interface RepeatModeProvider {
+        fun getRepeatMode(): Int
+
+        fun setRepeatMode(repeatMode: Int)
+    }
+
+    /** Set by [CrossfadeExoPlayerAdapter] to bridge repeat-mode state. */
+    var repeatModeProvider: RepeatModeProvider? = null
+
+    override fun getRepeatMode(): Int = repeatModeProvider?.getRepeatMode() ?: super.getRepeatMode()
+
+    override fun setRepeatMode(repeatMode: Int) {
+        val provider = repeatModeProvider
+        if (provider != null) {
+            provider.setRepeatMode(repeatMode)
+        } else {
+            super.setRepeatMode(repeatMode)
+        }
+    }
+
+    /**
+     * Notify tracked listeners (MediaSession) that repeat mode changed.
+     * Called by [CrossfadeExoPlayerAdapter] whenever its own repeat state changes,
+     * so Android Auto/notification controls reflect toggles made from the phone UI.
+     */
+    fun notifyRepeatModeChanged(repeatMode: Int) {
+        trackedListeners.forEach { listener ->
+            try {
+                listener.onRepeatModeChanged(repeatMode)
+            } catch (e: Exception) {
+                Logger.w(TAG, "Error notifying listener about repeat mode change: ${e.message}")
+            }
+        }
+    }
+
     // ========== Playback-Ended Suppression ==========
 
     /**
@@ -242,25 +290,37 @@ internal class DelegatingForwardingPlayer(
 
     override fun getAvailableCommands(): Player.Commands {
         val baseCommands = super.getAvailableCommands()
-        val nav = playlistNavigationProvider ?: return baseCommands
+        val nav = playlistNavigationProvider
+        val hasRepeatProvider = repeatModeProvider != null
+        if (nav == null && !hasRepeatProvider) return baseCommands
 
         val builder = baseCommands.buildUpon()
 
-        // Always add seek-to-previous (allows seek to start of track even if no previous item)
-        builder.add(Player.COMMAND_SEEK_TO_PREVIOUS)
+        if (nav != null) {
+            // Always add seek-to-previous (allows seek to start of track even if no previous item)
+            builder.add(Player.COMMAND_SEEK_TO_PREVIOUS)
 
-        if (nav.hasNextMediaItem()) {
-            builder.add(Player.COMMAND_SEEK_TO_NEXT)
-            builder.add(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+            if (nav.hasNextMediaItem()) {
+                builder.add(Player.COMMAND_SEEK_TO_NEXT)
+                builder.add(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+            }
+            if (nav.hasPreviousMediaItem()) {
+                builder.add(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
+            }
         }
-        if (nav.hasPreviousMediaItem()) {
-            builder.add(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
+
+        // The underlying per-track ExoPlayer instances never enable native repeat, since
+        // CrossfadeExoPlayerAdapter handles repeat/looping manually. Force COMMAND_SET_REPEAT_MODE
+        // available whenever the adapter is bridged in, so Android Auto's repeat button isn't greyed out.
+        if (hasRepeatProvider) {
+            builder.add(Player.COMMAND_SET_REPEAT_MODE)
         }
 
         return builder.build()
     }
 
     override fun isCommandAvailable(command: Int): Boolean {
+        if (command == Player.COMMAND_SET_REPEAT_MODE && repeatModeProvider != null) return true
         val nav = playlistNavigationProvider
         if (nav != null) {
             when (command) {
