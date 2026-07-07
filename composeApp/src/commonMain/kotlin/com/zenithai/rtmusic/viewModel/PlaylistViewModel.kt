@@ -27,7 +27,7 @@ class PlaylistViewModel(
         analytics.logEvent(AnalyticsEvent.PLAYLIST_LOAD, mapOf("playlist_id" to playlistId))
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
-            playlistRepository.getPlaylistData(playlistId, viewString = "View").collect { resource ->
+            playlistRepository.getPlaylistData(playlistId, viewString = "%1\$s views").collect { resource ->
                 when (resource) {
                     is Resource.Success -> {
                         val (playlist, continuation) = resource.data ?: (null to null)

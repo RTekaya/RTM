@@ -23,6 +23,7 @@ import com.maxrave.domain.manager.DataStoreManager.Values.REPEAT_MODE_OFF
 import com.maxrave.domain.manager.DataStoreManager.Values.REPEAT_ONE
 import com.maxrave.domain.manager.DataStoreManager.Values.SIMPMUSIC
 import com.maxrave.domain.manager.DataStoreManager.Values.TRUE
+import com.maxrave.kotlinytmusicscraper.getCountry
 import com.maxrave.logger.Logger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -80,7 +81,9 @@ internal class DataStoreManagerImpl(
 
     override val location: Flow<String> =
         settingsDataStore.data.map { preferences ->
-            preferences[LOCATION] ?: "VN"
+            // Falls back to the device's own region (e.g. "FR" on a French phone) rather than a
+            // hard-coded country, so first-run Home charts/suggestions match where the user is.
+            preferences[LOCATION] ?: getCountry()
         }
 
     override suspend fun setLocation(location: String) {

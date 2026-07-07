@@ -52,7 +52,7 @@ class HomeViewModel(
         analytics.logEvent(AnalyticsEvent.HOME_LOAD)
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
-            homeRepository.getHomeData(viewString = "View", songString = "Song").collect { resource ->
+            homeRepository.getHomeData(viewString = "%1\$s views", songString = "Song").collect { resource ->
                 when (resource) {
                     is Resource.Success -> {
                         val (continuation, items) = resource.data ?: (null to emptyList())
@@ -129,7 +129,7 @@ class HomeViewModel(
         val continuation = _uiState.value.continuation ?: return
         analytics.logEvent(AnalyticsEvent.HOME_LOAD_MORE)
         viewModelScope.launch {
-            homeRepository.getHomeDataContinue(continuation, viewString = "View", songString = "Song").collect { resource ->
+            homeRepository.getHomeDataContinue(continuation, viewString = "%1\$s views", songString = "Song").collect { resource ->
                 if (resource is Resource.Success) {
                     val (next, items) = resource.data ?: (null to emptyList())
                     _uiState.value = _uiState.value.copy(homeItems = _uiState.value.homeItems + items, continuation = next)

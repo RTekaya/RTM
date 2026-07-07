@@ -728,20 +728,25 @@ internal fun parseSongArtistsRuns(
     viewString: String,
 ): List<Artist> {
     val artists = mutableListOf<Artist>()
+    // viewString is the localized "%1$s views" pattern; stripping the 5-char "%1$s " prefix
+    // leaves the bare "views" word used to filter view-count runs out of the artist list.
+    // removeRange(0..4) throws NegativeArraySizeException on anything shorter than 5 chars,
+    // so fall back to the raw string instead of crashing the whole parse.
+    val viewsWord = if (viewString.length > 5) viewString.removeRange(0..4) else viewString
     for (i in 0..(runs.size / 2)) {
-        if (runs[i * 2].navigationEndpoint?.browseEndpoint?.browseId != null) {
+        // Artist runs alternate name/separator, so even-sized lists would index past the end.
+        val runIndex = i * 2
+        if (runIndex > runs.lastIndex) break
+        if (runs[runIndex].navigationEndpoint?.browseEndpoint?.browseId != null) {
             artists.add(
                 Artist(
-                    name = runs[i * 2].text,
-                    id = runs[i * 2].navigationEndpoint?.browseEndpoint?.browseId,
+                    name = runs[runIndex].text,
+                    id = runs[runIndex].navigationEndpoint?.browseEndpoint?.browseId,
                 ),
             )
         } else {
-            if (!runs[i * 2].text.contains(
-                    viewString.removeRange(0..4),
-                )
-            ) {
-                artists.add(Artist(name = runs[i * 2].text, id = null))
+            if (!runs[runIndex].text.contains(viewsWord)) {
+                artists.add(Artist(name = runs[runIndex].text, id = null))
             }
         }
     }
