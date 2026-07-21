@@ -2,7 +2,6 @@
 -keep class com.zenithai.** { *; }
 -keep class com.maxrave.** { *; }
 -keep class org.simpmusic.** { *; }
--keep class com.my.kizzy.** { *; }
 
 # Room generated code / KSP.
 -keep class * extends androidx.room.RoomDatabase

@@ -14,6 +14,8 @@ actual fun PlatformWebView(
     url: String,
     onCookiesCaptured: (String) -> Unit,
     modifier: Modifier,
+    allowedHosts: Set<String>,
+    onUrlChanged: (String) -> Unit,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         Text(

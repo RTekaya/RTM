@@ -6,7 +6,6 @@ import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.repository.AccountRepository
 import com.zenithai.rtmusic.analytics.AnalyticsEvent
 import com.zenithai.rtmusic.viewModel.base.BaseViewModel
-import com.my.kizzy.rpc.KizzyRPC
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -15,13 +14,12 @@ import kotlinx.coroutines.launch
 data class LogInUiState(
     val loggedIn: Boolean = false,
     val accountName: String? = null,
-    val discordError: String? = null,
 )
 
 /**
- * YouTube cookie capture (LogInScreen) + Spotify `sp_dc` capture (SpotifyLoginScreen) +
- * Discord token verification (DiscordLoginScreen). Scoped down from the full upstream
- * LogInViewModel (which also manages multiple simultaneous YouTube accounts - Milestone 11).
+ * YouTube cookie capture (LogInScreen) + Spotify `sp_dc` capture (SpotifyLoginScreen).
+ * Scoped down from the full upstream LogInViewModel (which also manages multiple
+ * simultaneous YouTube accounts - Milestone 11).
  */
 class LogInViewModel(
     private val dataStoreManager: DataStoreManager,
@@ -64,24 +62,6 @@ class LogInViewModel(
         viewModelScope.launch {
             dataStoreManager.setSpdc(spdc)
             _uiState.value = _uiState.value.copy(loggedIn = true)
-        }
-    }
-
-    fun verifyAndSaveDiscordToken(token: String) {
-        analytics.logEvent(AnalyticsEvent.LOGIN_DISCORD_TOKEN_VERIFY_START)
-        viewModelScope.launch {
-            KizzyRPC
-                .getUserInfo(token)
-                .onSuccess { info ->
-                    analytics.logEvent(AnalyticsEvent.LOGIN_DISCORD_TOKEN_VERIFY_SUCCESS)
-                    dataStoreManager.setDiscordToken(token)
-                    dataStoreManager.setRichPresenceEnabled(true)
-                    _uiState.value = LogInUiState(loggedIn = true, accountName = info.username)
-                }.onFailure {
-                    analytics.logEvent(AnalyticsEvent.LOGIN_DISCORD_TOKEN_VERIFY_FAILED, mapOf("message" to it.message))
-                    analytics.logEvent(AnalyticsEvent.ERROR_DISCORD_LOGIN, mapOf("message" to it.message))
-                    _uiState.value = _uiState.value.copy(discordError = it.message ?: "Invalid token")
-                }
         }
     }
 }

@@ -57,7 +57,6 @@ kotlin {
                 implementation(projects.aiService)
                 implementation(projects.lyricsService)
                 implementation(projects.spotify)
-                implementation(projects.kizzy)
 
                 implementation(libs.kotlinx.serialization.json)
                 implementation(libs.datastore.preferences)

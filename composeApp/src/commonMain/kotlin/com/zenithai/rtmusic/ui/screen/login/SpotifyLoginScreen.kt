@@ -30,6 +30,7 @@ fun SpotifyLoginScreen(
             url = Config.SPOTIFY_LOG_IN_URL,
             onCookiesCaptured = logInViewModel::onSpotifyCookieCaptured,
             modifier = Modifier.fillMaxSize(),
+            allowedHosts = setOf("spotify.com"),
         )
         if (uiState.loggedIn) {
             Text(text = "Spotify connected", modifier = Modifier.align(Alignment.TopCenter))

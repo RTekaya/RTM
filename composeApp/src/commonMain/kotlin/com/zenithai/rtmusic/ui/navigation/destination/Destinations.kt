@@ -45,7 +45,4 @@ data object LoginDestination
 data object SpotifyLoginDestination
 
 @Serializable
-data object DiscordLoginDestination
-
-@Serializable
 data object SpotifyImportDestination

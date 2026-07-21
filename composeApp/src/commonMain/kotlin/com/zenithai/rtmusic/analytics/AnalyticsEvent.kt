@@ -25,7 +25,6 @@ object AnalyticsEvent {
     const val SCREEN_VIEW_SETTINGS = "screen_view_settings"
     const val SCREEN_VIEW_LOGIN_YOUTUBE = "screen_view_login_youtube"
     const val SCREEN_VIEW_LOGIN_SPOTIFY = "screen_view_login_spotify"
-    const val SCREEN_VIEW_LOGIN_DISCORD = "screen_view_login_discord"
     const val SCREEN_VIEW_SPOTIFY_IMPORT = "screen_view_spotify_import"
     const val SCREEN_VIEW_NOW_PLAYING = "screen_view_now_playing"
     const val MINI_PLAYER_EXPAND = "mini_player_expand"
@@ -95,9 +94,6 @@ object AnalyticsEvent {
     // Login / auth
     const val LOGIN_YOUTUBE_COOKIE_CAPTURED = "login_youtube_cookie_captured"
     const val LOGIN_SPOTIFY_COOKIE_CAPTURED = "login_spotify_cookie_captured"
-    const val LOGIN_DISCORD_TOKEN_VERIFY_START = "login_discord_token_verify_start"
-    const val LOGIN_DISCORD_TOKEN_VERIFY_SUCCESS = "login_discord_token_verify_success"
-    const val LOGIN_DISCORD_TOKEN_VERIFY_FAILED = "login_discord_token_verify_failed"
     const val SPOTIFY_IMPORT_PUBLIC_PLAYLIST_START = "spotify_import_public_playlist_start"
     const val SPOTIFY_IMPORT_MY_PLAYLIST_START = "spotify_import_my_playlist_start"
     const val SPOTIFY_IMPORT_RESET = "spotify_import_reset"
@@ -115,8 +111,6 @@ object AnalyticsEvent {
     const val SETTING_MAX_CACHE_SIZE_CHANGED = "setting_max_cache_size_changed"
     const val SETTING_AI_PROVIDER_CHANGED = "setting_ai_provider_changed"
     const val SETTING_AI_API_KEY_SET = "setting_ai_api_key_set"
-    const val SETTING_DISCORD_RPC_CHANGED = "setting_discord_rpc_changed"
-    const val SETTING_DISCORD_TOKEN_SET = "setting_discord_token_set"
     const val SETTING_CLEAR_SPOTIFY_LOGIN = "setting_clear_spotify_login"
     const val SETTING_CLEAR_CACHE = "setting_clear_cache"
 
@@ -167,6 +161,5 @@ object AnalyticsEvent {
     const val ERROR_SEARCH = "error_search"
     const val ERROR_HOME_LOAD = "error_home_load"
     const val ERROR_SPOTIFY_IMPORT = "error_spotify_import"
-    const val ERROR_DISCORD_LOGIN = "error_discord_login"
     const val ERROR_CREATE_PLAYLIST = "error_create_playlist"
 }

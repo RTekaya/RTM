@@ -27,13 +27,11 @@ data class SettingsUiState(
     val aiProvider: String = "",
     val aiApiKey: String = "",
     val spdc: String = "",
-    val discordToken: String = "",
-    val richPresenceEnabled: Boolean = false,
 )
 
 /**
  * Real (working, persisted) settings — a representative subset of every category in
- * 02-settings-and-preferences.md (playback/audio, SponsorBlock, privacy, AI, Spotify, Discord,
+ * 02-settings-and-preferences.md (playback/audio, SponsorBlock, privacy, AI, Spotify,
  * storage). Not every one of that doc's ~100 controls is wired yet; the rest (account/multi-
  * login UI, backup scheduling, per-app language, update channel, ...) land incrementally.
  */
@@ -61,8 +59,6 @@ class SettingsViewModel(
         val aiProvider: String,
         val aiApiKey: String,
         val spdc: String,
-        val discordToken: String,
-        val richPresenceEnabled: Boolean,
     )
 
     val uiState: StateFlow<SettingsUiState> =
@@ -89,10 +85,8 @@ class SettingsViewModel(
                 dataStoreManager.aiProvider,
                 dataStoreManager.aiApiKey,
                 dataStoreManager.spdc,
-                dataStoreManager.discordToken,
-                dataStoreManager.richPresenceEnabled.map { it == TRUE },
-            ) { provider, apiKey, spdc, token, richPresence ->
-                ServicesGroup(provider, apiKey, spdc, token, richPresence)
+            ) { provider, apiKey, spdc ->
+                ServicesGroup(provider, apiKey, spdc)
             },
         ) { group1, group2, group3 ->
             SettingsUiState(
@@ -109,8 +103,6 @@ class SettingsViewModel(
                 aiProvider = group3.aiProvider,
                 aiApiKey = group3.aiApiKey,
                 spdc = group3.spdc,
-                discordToken = group3.discordToken,
-                richPresenceEnabled = group3.richPresenceEnabled,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
@@ -185,19 +177,6 @@ class SettingsViewModel(
         viewModelScope.launch {
             analytics.logEvent(AnalyticsEvent.SETTING_AI_API_KEY_SET)
             dataStoreManager.setAIApiKey(apiKey)
-        }
-
-    fun setRichPresenceEnabled(enabled: Boolean) =
-        viewModelScope.launch {
-            analytics.logEvent(AnalyticsEvent.SETTING_DISCORD_RPC_CHANGED, mapOf("enabled" to enabled))
-            dataStoreManager.setRichPresenceEnabled(enabled)
-        }
-
-    // Never log the Discord token value itself — only that one was set.
-    fun setDiscordToken(token: String) =
-        viewModelScope.launch {
-            analytics.logEvent(AnalyticsEvent.SETTING_DISCORD_TOKEN_SET)
-            dataStoreManager.setDiscordToken(token)
         }
 
     fun clearSpotifyLogin() =

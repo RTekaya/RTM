@@ -39,7 +39,6 @@ include(
     ":aiService", ":lyricsService",
     ":media-jvm", ":media-jvm-ui", ":media3", ":media3-ui",
     ":crashlytics", ":crashlytics-empty",
-    ":kizzy",
 )
 
 // core/ holds common/domain/data + service/* + media/* as plain local directories
@@ -59,7 +58,6 @@ project(":aiService").projectDir = File(serviceDir, "aiService")
 project(":lyricsService").projectDir = File(serviceDir, "lyricsService")
 project(":kotlinYtmusicScraper").projectDir = File(serviceDir, "kotlinYtmusicScraper")
 project(":spotify").projectDir = File(serviceDir, "spotify")
-project(":kizzy").projectDir = File(serviceDir, "kizzy")
 
 project(":media-jvm").projectDir = File(mediaDir, "media-jvm")
 project(":media-jvm-ui").projectDir = File(mediaDir, "media-jvm-ui")

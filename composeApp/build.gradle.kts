@@ -55,7 +55,6 @@ kotlin {
                 api(projects.common)
                 api(projects.domain)
                 implementation(projects.data)
-                implementation(projects.kizzy)
 
                 implementation(compose.runtime)
                 implementation(compose.foundation)
@@ -92,6 +91,7 @@ kotlin {
                 api(projects.media3Ui)
                 implementation(libs.firebase.analytics)
                 implementation(libs.firebase.crashlytics)
+                implementation(libs.androidx.webkit)
             }
         }
         jvmMain {

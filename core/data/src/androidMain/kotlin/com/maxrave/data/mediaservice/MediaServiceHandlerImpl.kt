@@ -66,7 +66,6 @@ import com.maxrave.domain.utils.toListName
 import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.domain.utils.toTrack
 import com.maxrave.logger.Logger
-import com.my.kizzy.DiscordRPC
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -111,7 +110,6 @@ internal class MediaServiceHandlerImpl(
     private val context: Context = getKoin().get()
     override val player: MediaPlayerInterface = getKoin().get()
 
-    private var discordRPC: DiscordRPC? = null
     override var onUpdateNotification: (List<GenericCommandButton>) -> Unit = {}
     override var showToast: (ToastType) -> Unit = {}
     override var pushPlayerError: (PlayerError) -> Unit = {}
@@ -354,38 +352,10 @@ internal class MediaServiceHandlerImpl(
                         Logger.w(TAG, "Playback current speed: ${player.playbackParameters.speed}, Pitch: ${player.playbackParameters.pitch}")
                     }
                 }
-            val discordRPCEnabledJob =
-                launch {
-                    // Run Rich Presence only when it's enabled AND the user is logged in (non-blank
-                    // token). Building DiscordRPC("") makes the gateway loop connect→identify-fail→
-                    // reconnect forever and drains the battery (issue #2157). Combining both flows also
-                    // tears the RPC down the moment the token is cleared on logout.
-                    combine(
-                        dataStoreManager.richPresenceEnabled,
-                        dataStoreManager.discordToken,
-                    ) { enabled, token ->
-                        enabled == TRUE && token.isNotBlank()
-                    }.distinctUntilChanged().collectLatest { shouldRun ->
-                        if (shouldRun && discordRPC == null) {
-                            discordRPC = DiscordRPC(dataStoreManager.discordToken.first())
-                            nowPlayingState.value.songEntity?.let { song ->
-                                backgroundScope.launch {
-                                    updateDiscordRpc(song)
-                                }
-                            }
-                        } else if (!shouldRun) {
-                            if (discordRPC?.isRpcRunning() == true) {
-                                discordRPC?.closeRPC()
-                            }
-                            discordRPC = null
-                        }
-                    }
-                }
             controlStateJob.join()
             skipSegmentsJob.join()
             playbackJob.join()
             playbackSpeedPitchJob.join()
-            discordRPCEnabledJob.join()
         }
     }
 
@@ -441,7 +411,6 @@ internal class MediaServiceHandlerImpl(
                                     ),
                             )
                         }
-                        updateDiscordRpc(songEntity)
                     } else {
                         _controlState.update { it.copy(isLiked = false) }
                         var thumbUrl =
@@ -466,7 +435,6 @@ internal class MediaServiceHandlerImpl(
                                 songEntity = songEntity,
                             )
                         }
-                        updateDiscordRpc(songEntity)
                     }
                     Logger.w(TAG, "getDataOfNowPlayingState: ${nowPlayingState.value}")
                 }
@@ -721,7 +689,6 @@ internal class MediaServiceHandlerImpl(
                     delay(100)
                     _simpleMediaState.value = SimpleMediaState.Progress(player.currentPosition)
                     nowPlayingState.value.songEntity?.let {
-                        updateDiscordRpc(it)
                     }
                     sinceLastPositionSaveMs += 100
                     if (sinceLastPositionSaveMs >= positionPersistIntervalMs) {
@@ -2162,10 +2129,6 @@ internal class MediaServiceHandlerImpl(
     override fun release() {
         Logger.w("ServiceHandler", "Starting release process")
         try {
-            if (discordRPC?.isRpcRunning() == true) {
-                discordRPC?.closeRPC()
-            }
-            discordRPC = null
             // Save state first
             mayBeSaveRecentSong(true)
             mayBeSavePlaybackState()
@@ -2271,14 +2234,10 @@ internal class MediaServiceHandlerImpl(
         _controlState.value = _controlState.value.copy(isPlaying = isPlaying)
         if (isPlaying) {
             startProgressUpdate()
-            nowPlayingState.value.songEntity?.let { updateDiscordRpc(it) }
         } else {
             stopProgressUpdate()
             mayBeSaveRecentSong()
             mayBeSavePlaybackState()
-            if (discordRPC?.isRpcRunning() == true) {
-                discordRPC?.closeRPC()
-            }
         }
         updateNextPreviousTrackAvailability()
     }
@@ -2360,17 +2319,6 @@ internal class MediaServiceHandlerImpl(
                 ).collect {
                     Logger.d(TAG, "Inserted playback event for ${song.title}: $it")
                 }
-        }
-    }
-
-    private fun updateDiscordRpc(song: SongEntity) {
-        coroutineScope.launch {
-            val progress = getProgress()
-            val duration = getPlayerDuration()
-            val speed = dataStoreManager.playbackSpeed.first()
-            withContext(Dispatchers.IO) {
-                discordRPC?.updateSong(progress, duration, speed, song)
-            }
         }
     }
 

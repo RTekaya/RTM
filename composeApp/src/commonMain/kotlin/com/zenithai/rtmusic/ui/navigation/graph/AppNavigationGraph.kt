@@ -13,7 +13,6 @@ import com.zenithai.rtmusic.analytics.AnalyticsEvent
 import com.zenithai.rtmusic.expect.analytics.AnalyticsTracker
 import com.zenithai.rtmusic.ui.navigation.destination.AlbumDestination
 import com.zenithai.rtmusic.ui.navigation.destination.ArtistDestination
-import com.zenithai.rtmusic.ui.navigation.destination.DiscordLoginDestination
 import com.zenithai.rtmusic.ui.navigation.destination.HomeDestination
 import com.zenithai.rtmusic.ui.navigation.destination.LibraryDestination
 import com.zenithai.rtmusic.ui.navigation.destination.LocalPlaylistDestination
@@ -31,7 +30,6 @@ import com.zenithai.rtmusic.ui.screen.PlaylistScreen
 import com.zenithai.rtmusic.ui.screen.SearchScreen
 import com.zenithai.rtmusic.ui.screen.SettingsScreen
 import com.zenithai.rtmusic.ui.screen.home.HomeScreen
-import com.zenithai.rtmusic.ui.screen.login.DiscordLoginScreen
 import com.zenithai.rtmusic.ui.screen.login.LogInScreen
 import com.zenithai.rtmusic.ui.screen.login.SpotifyImportScreen
 import com.zenithai.rtmusic.ui.screen.login.SpotifyLoginScreen
@@ -145,7 +143,6 @@ fun AppNavigationGraph(
             SettingsScreen(
                 onOpenYouTubeLogin = { navController.navigate(LoginDestination) },
                 onOpenSpotifyLogin = { navController.navigate(SpotifyLoginDestination) },
-                onOpenDiscordLogin = { navController.navigate(DiscordLoginDestination) },
                 onNavigateBack = { navController.popBackStack() },
             )
         }
@@ -156,10 +153,6 @@ fun AppNavigationGraph(
         composable<SpotifyLoginDestination> {
             TrackScreenView(AnalyticsEvent.SCREEN_VIEW_LOGIN_SPOTIFY)
             SpotifyLoginScreen(onLoggedIn = { navController.popBackStack() })
-        }
-        composable<DiscordLoginDestination> {
-            TrackScreenView(AnalyticsEvent.SCREEN_VIEW_LOGIN_DISCORD)
-            DiscordLoginScreen(onLoggedIn = { navController.popBackStack() })
         }
         composable<SpotifyImportDestination> {
             TrackScreenView(AnalyticsEvent.SCREEN_VIEW_SPOTIFY_IMPORT)

@@ -20,7 +20,6 @@ Streams YouTube Music / YouTube ad-free, in the background, with a long list of 
 - **Spotify integration** — Canvas (looping video art), Spotify-sourced lyrics, and playlist import (with or without a Spotify login).
 - **AI song suggestions** — personalized recommendations via a user-supplied OpenAI/Gemini API key.
 - **SponsorBlock + Return YouTube Dislike** — skip sponsor segments and see dislike counts.
-- **Discord Rich Presence** — show what you're listening to via the Kizzy Discord gateway client.
 - **Listening analytics** — local, private scrobble-style stats (top tracks/artists/albums over time).
 - **Multi-account & sync** — multiple YouTube account logins, optional "send back to Google" history sync.
 - **Platform extras** — Android Auto, a home-screen widget, followed-artist notifications, Wear OS remote control, auto-backup/restore of your local database.
@@ -32,7 +31,7 @@ Full detail: [`reconstruction/01-features.md`](reconstruction/01-features.md).
 
 ## Project structure
 
-A 19-module Kotlin Multiplatform project following Clean Architecture:
+An 18-module Kotlin Multiplatform project following Clean Architecture:
 
 ```
 composeApp (shared UI)  →  domain (contracts)  →  data (impls)  →  service/*  →  common
@@ -40,7 +39,7 @@ composeApp (shared UI)  →  domain (contracts)  →  data (impls)  →  service
 
 - **Apps**: `:androidApp`, `:wearApp`, `:composeApp` (shared KMP UI), `:desktopApp`
 - **Core**: `:common`, `:domain`, `:data`
-- **Services**: `:ktorExt`, `:kotlinYtmusicScraper`, `:spotify`, `:aiService`, `:lyricsService`, `:kizzy`
+- **Services**: `:ktorExt`, `:kotlinYtmusicScraper`, `:spotify`, `:aiService`, `:lyricsService`
 - **Media**: `:media3`/`:media3-ui` (Android/ExoPlayer), `:media-jvm`/`:media-jvm-ui` (Desktop/VLCJ)
 - **Crash reporting**: `:crashlytics` (Sentry, Full build) / `:crashlytics-empty` (no-op, FOSS default)
 

@@ -41,7 +41,6 @@ import org.koin.compose.viewmodel.koinViewModel
 fun SettingsScreen(
     onOpenYouTubeLogin: () -> Unit,
     onOpenSpotifyLogin: () -> Unit,
-    onOpenDiscordLogin: () -> Unit,
     onNavigateBack: () -> Unit = {},
     settingsViewModel: SettingsViewModel = koinViewModel(),
 ) {
@@ -82,8 +81,6 @@ fun SettingsScreen(
                 SettingsNavRow("Sign in to YouTube Music", onOpenYouTubeLogin)
                 SettingsDivider()
                 SettingsNavRow("Connect Spotify (lyrics & canvas)", onOpenSpotifyLogin)
-                SettingsDivider()
-                SettingsNavRow("Connect Discord (Rich Presence)", onOpenDiscordLogin)
             }
         }
 
@@ -173,20 +170,6 @@ fun SettingsScreen(
                         singleLine = true,
                     )
                 }
-            }
-        }
-
-        item { Spacer(Modifier.height(4.dp)) }
-
-        // Discord section
-        item { SectionLabel("Discord Rich Presence") }
-        item {
-            SettingsCard {
-                SettingsSwitchRow(
-                    "Show what I'm listening to",
-                    uiState.richPresenceEnabled,
-                    settingsViewModel::setRichPresenceEnabled,
-                )
             }
         }
 
