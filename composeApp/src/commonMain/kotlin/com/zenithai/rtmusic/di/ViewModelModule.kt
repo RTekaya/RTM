@@ -35,7 +35,7 @@ val viewModelModule =
         viewModel { PlaylistViewModel(get()) }
         viewModel { LibraryViewModel(get(), get(), get()) }
         viewModel { LocalPlaylistViewModel(get(), get()) }
-        viewModel { SettingsViewModel(get(), get()) }
+        viewModel { SettingsViewModel(get(), get(), get()) }
         viewModel { LogInViewModel(get(), get()) }
         viewModel { SpotifyImportViewModel(get()) }
     }

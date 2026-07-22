@@ -112,6 +112,7 @@ object AnalyticsEvent {
     const val SETTING_AI_PROVIDER_CHANGED = "setting_ai_provider_changed"
     const val SETTING_AI_API_KEY_SET = "setting_ai_api_key_set"
     const val SETTING_CLEAR_SPOTIFY_LOGIN = "setting_clear_spotify_login"
+    const val SETTING_LOG_OUT_YOUTUBE = "setting_log_out_youtube"
     const val SETTING_CLEAR_CACHE = "setting_clear_cache"
 
     // Widget

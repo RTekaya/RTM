@@ -3,12 +3,15 @@ package com.zenithai.rtmusic.viewModel
 import androidx.lifecycle.viewModelScope
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.manager.DataStoreManager.Values.TRUE
+import com.maxrave.domain.repository.AccountRepository
 import com.maxrave.domain.repository.CacheRepository
 import com.zenithai.rtmusic.analytics.AnalyticsEvent
+import com.zenithai.rtmusic.expect.clearWebViewCookies
 import com.zenithai.rtmusic.viewModel.base.BaseViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -27,6 +30,8 @@ data class SettingsUiState(
     val aiProvider: String = "",
     val aiApiKey: String = "",
     val spdc: String = "",
+    val loggedIn: Boolean = false,
+    val accountName: String? = null,
 )
 
 /**
@@ -38,6 +43,7 @@ data class SettingsUiState(
 class SettingsViewModel(
     private val dataStoreManager: DataStoreManager,
     private val cacheRepository: CacheRepository,
+    private val accountRepository: AccountRepository,
 ) : BaseViewModel() {
     private data class PlaybackGroup(
         val normalizeVolume: Boolean,
@@ -59,6 +65,11 @@ class SettingsViewModel(
         val aiProvider: String,
         val aiApiKey: String,
         val spdc: String,
+    )
+
+    private data class AccountGroup(
+        val loggedIn: Boolean,
+        val accountName: String?,
     )
 
     val uiState: StateFlow<SettingsUiState> =
@@ -88,7 +99,13 @@ class SettingsViewModel(
             ) { provider, apiKey, spdc ->
                 ServicesGroup(provider, apiKey, spdc)
             },
-        ) { group1, group2, group3 ->
+            combine(
+                dataStoreManager.loggedIn.map { it == TRUE },
+                accountRepository.getUsedGoogleAccount().map { it?.name },
+            ) { loggedIn, accountName ->
+                AccountGroup(loggedIn, accountName)
+            },
+        ) { group1, group2, group3, group4 ->
             SettingsUiState(
                 normalizeVolume = group1.normalizeVolume,
                 skipSilent = group1.skipSilent,
@@ -103,6 +120,8 @@ class SettingsViewModel(
                 aiProvider = group3.aiProvider,
                 aiApiKey = group3.aiApiKey,
                 spdc = group3.spdc,
+                loggedIn = group4.loggedIn,
+                accountName = group4.accountName,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
@@ -177,6 +196,17 @@ class SettingsViewModel(
         viewModelScope.launch {
             analytics.logEvent(AnalyticsEvent.SETTING_AI_API_KEY_SET)
             dataStoreManager.setAIApiKey(apiKey)
+        }
+
+    fun logOut() =
+        viewModelScope.launch {
+            analytics.logEvent(AnalyticsEvent.SETTING_LOG_OUT_YOUTUBE)
+            accountRepository.getUsedGoogleAccount().first()?.let { account ->
+                accountRepository.deleteGoogleAccount(account.email)
+            }
+            dataStoreManager.setCookie("", pageId = null)
+            dataStoreManager.setLoggedIn(false)
+            clearWebViewCookies()
         }
 
     fun clearSpotifyLogin() =

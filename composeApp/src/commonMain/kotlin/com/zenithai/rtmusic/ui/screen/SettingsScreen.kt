@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -27,8 +28,12 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +50,7 @@ fun SettingsScreen(
     settingsViewModel: SettingsViewModel = koinViewModel(),
 ) {
     val uiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
+    var showLogoutConfirm by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = Modifier
@@ -78,7 +84,13 @@ fun SettingsScreen(
         item { SectionLabel("Account") }
         item {
             SettingsCard {
-                SettingsNavRow("Sign in to YouTube Music", onOpenYouTubeLogin)
+                if (uiState.loggedIn) {
+                    SettingsNavRow("Signed in as ${uiState.accountName ?: "YouTube Music"}", onOpenYouTubeLogin)
+                    SettingsDivider()
+                    SettingsActionRow("Log out", onClick = { showLogoutConfirm = true })
+                } else {
+                    SettingsNavRow("Sign in to YouTube Music", onOpenYouTubeLogin)
+                }
                 SettingsDivider()
                 SettingsNavRow("Connect Spotify (lyrics & canvas)", onOpenSpotifyLogin)
             }
@@ -217,6 +229,27 @@ fun SettingsScreen(
 
         item { Spacer(Modifier.height(24.dp)) }
     }
+
+    if (showLogoutConfirm) {
+        AlertDialog(
+            onDismissRequest = { showLogoutConfirm = false },
+            title = { Text("Log out?") },
+            text = { Text("You'll need to sign in again to see your YouTube Music library, likes, and recommendations.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showLogoutConfirm = false
+                    settingsViewModel.logOut()
+                }) {
+                    Text("Log out", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLogoutConfirm = false }) {
+                    Text("Cancel")
+                }
+            },
+        )
+    }
 }
 
 @Composable
@@ -270,6 +303,23 @@ private fun SettingsNavRow(label: String, onClick: () -> Unit) {
             Icons.Filled.ChevronRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun SettingsActionRow(label: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
         )
     }
 }
