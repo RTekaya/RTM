@@ -3,37 +3,38 @@ package com.zenithai.rtmusic.ui.theme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
 
-// RTMusic — Spotify-like dark palette with RTMusic pink primary
-private val BlackBg          = Color(0xFF121212)  // Spotify's exact dark background
-private val Surface          = Color(0xFF1C1C1E)
-private val SurfaceContainer = Color(0xFF282828)  // Spotify card surface
-private val SurfaceHigh      = Color(0xFF2A2A2A)
+// RTMusic — Modern Midnight Onyx palette with Neon Crimson & Electric Cyan accents
+private val OnyxBackground     = Color(0xFF090B10)  // Ultra deep midnight onyx background
+private val Surface            = Color(0xFF11151F)  // Sleek surface dark
+private val SurfaceContainer   = Color(0xFF171D2A)  // Card & container surface
+private val SurfaceHigh        = Color(0xFF202738)  // Elevated container surface
+private val SurfaceHighest     = Color(0xFF2A344A)  // High contrast surface border
 
-private val Primary          = Color(0xFFE8356D)
-private val OnPrimary        = Color(0xFFFFFFFF)
-private val PrimaryContainer = Color(0xFF5C0027)
-private val OnPrimaryContainer = Color(0xFFFFD9E3)
+private val Primary            = Color(0xFFFF2A6D)  // Neon Crimson Pink
+private val OnPrimary          = Color(0xFFFFFFFF)
+private val PrimaryContainer   = Color(0xFF42051B)
+private val OnPrimaryContainer = Color(0xFFFFD9E2)
 
-private val Secondary        = Color(0xFFFF8FA4)
-private val OnSecondary      = Color(0xFF4E0021)
-private val SecondaryContainer = Color(0xFF7A0031)
-private val OnSecondaryContainer = Color(0xFFFFD9E3)
+private val Secondary          = Color(0xFF05D5E6)  // Electric Cyan
+private val OnSecondary        = Color(0xFF00363C)
+private val SecondaryContainer = Color(0xFF004F58)
+private val OnSecondaryContainer = Color(0xFF99F5FF)
 
-private val Tertiary         = Color(0xFFA07DF2)
-private val OnTertiary       = Color(0xFF1B0060)
-private val TertiaryContainer = Color(0xFF320083)
-private val OnTertiaryContainer = Color(0xFFECDCFF)
+private val Tertiary           = Color(0xFFA044FF)  // Deep Neon Violet
+private val OnTertiary         = Color(0xFF38006E)
+private val TertiaryContainer  = Color(0xFF53009B)
+private val OnTertiaryContainer = Color(0xFFF1DCFF)
 
-private val ErrorColor       = Color(0xFFFF5370)
-private val OnError          = Color(0xFF690014)
-private val ErrorContainer   = Color(0xFF93001E)
-private val OnErrorContainer = Color(0xFFFFDAD9)
+private val ErrorColor         = Color(0xFFFF4D6D)
+private val OnError            = Color(0xFF69001A)
+private val ErrorContainer     = Color(0xFF930027)
+private val OnErrorContainer   = Color(0xFFFFDAD9)
 
-private val OnBg             = Color(0xFFFFFFFF)
-private val OnSurface        = Color(0xFFFFFFFF)
-private val OnSurfaceVariant = Color(0xFFB3B3B3)  // Spotify secondary text
-private val Outline          = Color(0xFF535353)
-private val OutlineVariant   = Color(0xFF3A3A3A)
+private val OnBg               = Color(0xFFF5F7FA)
+private val OnSurface          = Color(0xFFF5F7FA)
+private val OnSurfaceVariant   = Color(0xFF9EAABF)  // Muted metallic text
+private val Outline            = Color(0xFF3B465E)  // Subtle divider outline
+private val OutlineVariant     = Color(0xFF263044)  // Glassmorphism subtle border
 
 val AppColorScheme = darkColorScheme(
     primary              = Primary,
@@ -52,9 +53,9 @@ val AppColorScheme = darkColorScheme(
     onError              = OnError,
     errorContainer       = ErrorContainer,
     onErrorContainer     = OnErrorContainer,
-    background           = BlackBg,
+    background           = OnyxBackground,
     onBackground         = OnBg,
-    surface              = BlackBg,
+    surface              = OnyxBackground,
     onSurface            = OnSurface,
     surfaceVariant       = SurfaceContainer,
     onSurfaceVariant     = OnSurfaceVariant,
@@ -62,11 +63,11 @@ val AppColorScheme = darkColorScheme(
     outlineVariant       = OutlineVariant,
     scrim                = Color(0xFF000000),
     inverseSurface       = OnBg,
-    inverseOnSurface     = Color(0xFF121212),
-    inversePrimary       = Color(0xFF9B0043),
-    surfaceContainerLowest  = Color(0xFF0A0A0A),
+    inverseOnSurface     = OnyxBackground,
+    inversePrimary       = Color(0xFFC7004C),
+    surfaceContainerLowest  = Color(0xFF05070B),
     surfaceContainerLow     = Surface,
     surfaceContainer        = SurfaceContainer,
     surfaceContainerHigh    = SurfaceHigh,
-    surfaceContainerHighest = Color(0xFF3D3D3D),
+    surfaceContainerHighest = SurfaceHighest,
 )
